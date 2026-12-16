@@ -20,13 +20,13 @@ flowchart LR
     U["User's browser<br/>single-page app"] -- "HTML, CSS, JS, workspace" --> V["Vercel<br/>static hosting"]
     U -- "pdf.js · SheetJS · JSZip · jsPDF<br/>(loaded on demand)" --> C["Public CDNs"]
     U <--> DB[("IndexedDB<br/>events · documents<br/>files · questions")]
-    U -- "company account<br/>+ access code" --> F["/api/assistant<br/>Vercel Function"]
+    U -- "company account" --> F["/api/assistant<br/>Vercel Function"]
     F -- "server-held key" --> G["Google Gemini API"]
     U -. "personal key<br/>(direct)" .-> G
 ```
 
 - **No application server or database.** Documents never leave the device unless the assistant is used, and then only the question and the relevant excerpts are sent.
-- **One serverless function** (`api/assistant.js`) holds the company Gemini key, checks the access code and origin, rate-limits per client and retries busy models.
+- **One serverless function** (`api/assistant.js`) holds the company Gemini key, checks the origin (and an access code if one is set), rate-limits per client and moves to the next model when one is busy or out of quota.
 
 ---
 
@@ -109,7 +109,7 @@ Item-wise negotiation targets against the best competing rate, recovery of arith
 Design rules:
 
 - **Figures come from the evaluation engine.** The model writes language around numbers it is given; amounts are passed pre-formatted so it never converts units itself.
-- **Every feature has a fallback.** Busy models are retried, then the next model is tried; if the service is unavailable, the standard path answers and the page says so.
+- **Every feature has a fallback.** The gateway tries `gemini-3.5-flash-lite`, then `gemini-3.1-flash-lite`, then `gemini-flash-lite-latest` (each has its own free-tier quota), skipping any model that is out of quota. If none can answer, it returns the reason (`quota`, `busy`, `timeout`, `auth`), the standard path answers, and the page explains why and offers **Use your own API key**.
 - **Providers:** company account (server key, optional access code), personal Google Gemini or OpenAI key stored only in the browser, any OpenAI-compatible endpoint, or a local Ollama server.
 
 ---
@@ -152,6 +152,7 @@ Environment variables: `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODELS
 
 - `tests/e2e_test.py`: 142 browser checks across every page, button, chart, upload, export and download, the access code, keyboard use, security headers, a mobile layout and an axe-core accessibility scan.
 - `tests/assistant_test.py`: company account and personal-key flows against the live provider.
+- `tests/fallback_test.py`: a server with a failing company key; checks the explanation, the own-key prompt and answers with the personal key.
 - `tests/date_shift_test.py`: the standard workspace opened with the clock months ahead.
 - `tools/build-workspace.mjs --check`: reads every workspace document with the browser modules and prints the evaluation of each event.
 

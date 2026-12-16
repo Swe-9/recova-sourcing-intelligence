@@ -302,8 +302,8 @@ async def main() -> None:
         assist = page.locator(f'{kal} [data-act="assist"]')
         if await assist.count():
             await assist.click()
-            ok = await toast(page, "Document updated", 120000)
-            check("read with assistant", ok)
+            await page.locator(".toast", has_text=re.compile("Document updated|standard extraction")).first.wait_for(timeout=120000)
+            check("read with assistant (or a clear fallback)", True)
             await page.wait_for_timeout(500)
 
         # ---------------------------------------------------------------- tabs of the new event

@@ -10,7 +10,7 @@ const STATUS = { compliant: "Compliant", deviation: "Deviation", clarify: "Clari
 
 export async function buildReport(a, documents, service, useAssistant = false) {
   const ccy = a.base_currency, V = a.vendors, s = a.summary;
-  const { paras, source } = await executiveSummary(a, service, useAssistant);
+  const { paras, source, notice } = await executiveSummary(a, service, useAssistant);
   const vk = (v) => String(v.id);
   const highBy = {};
   a.discrepancies.filter((d) => d.severity === "high").forEach((d) => (highBy[d.vendor] = (highBy[d.vendor] || 0) + 1));
@@ -33,7 +33,7 @@ export async function buildReport(a, documents, service, useAssistant = false) {
     doc_control: [["Document no.", docNo], ["Revision", "R0"], ["Date", today.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })],
       ["Event", p.code || "-"], ["Prepared by", p.owner || BRAND.department], ["Classification", "Confidential"]],
     generated_at: today.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }), project: p, currency: ccy,
-    summary_source: source, executive_summary: paras, kpis: s, insights: a.insights, vendors: V.map((v) => v.name),
+    summary_source: source, summary_notice: notice || null, executive_summary: paras, kpis: s, insights: a.insights, vendors: V.map((v) => v.name),
     vendor_summary: [...V].sort((x, y) => (x.scores.position || 99) - (y.scores.position || 99)).map((v) => ({
       vendor: v.name, document: v.document, rank: v.commercial.rank || "-", quoted_total: v.commercial.quoted_line_total, normalised_base: v.commercial.normalised_base,
       evaluated_cost: v.commercial.evaluated_cost, evaluated_with_tax: v.commercial.evaluated_with_tax, coverage_pct: v.commercial.coverage_pct,

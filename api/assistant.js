@@ -3,8 +3,8 @@
 // Environment variables (Vercel → Project → Settings → Environment Variables):
 //   GEMINI_API_KEY        Google Gemini API key (preferred). GOOGLE_API_KEY is accepted as an alias.
 //   GEMINI_MODEL          optional, default gemini-3.5-flash-lite (fast); used first
-//   GEMINI_FALLBACK_MODELS optional comma list tried when the first model is busy or slow
-//                         (default gemini-flash-lite-latest,gemini-3.5-flash)
+//   GEMINI_FALLBACK_MODELS optional comma list tried when the first model is busy, slow or out of quota
+//                         (default gemini-3.1-flash-lite,gemini-flash-lite-latest)
 //   OPENAI_API_KEY        alternative: any OpenAI-compatible provider (used when no Gemini key is set)
 //   OPENAI_BASE_URL       optional, default https://api.openai.com/v1
 //   OPENAI_MODEL          optional, default gpt-4o-mini
@@ -51,7 +51,7 @@ function originAllowed(req) {
 function config() {
   const gemini = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
   if (gemini) {
-    const fallbacks = (process.env.GEMINI_FALLBACK_MODELS || "gemini-flash-lite-latest,gemini-3.5-flash").split(",").map((s) => s.trim()).filter(Boolean);
+    const fallbacks = (process.env.GEMINI_FALLBACK_MODELS || "gemini-3.1-flash-lite,gemini-flash-lite-latest").split(",").map((s) => s.trim()).filter(Boolean);
     return { provider: "gemini", key: gemini, model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite", fallbacks };
   }
   const openai = process.env.OPENAI_API_KEY || "";
@@ -61,6 +61,23 @@ function config() {
 
 const RETRYABLE = /high demand|overloaded|unavailable|resource_exhausted|rate limit|quota|deadline|timeout|no longer available|not found/i;
 
+/** Why a provider call failed, so the browser can explain it and offer a personal key. */
+function reasonOf(status, msg) {
+  if (status === 429 || /quota|resource_exhausted|rate limit/i.test(msg)) return "quota";
+  if (status === 503 || /high demand|overloaded|unavailable/i.test(msg)) return "busy";
+  if (status === 400 && /api key/i.test(msg) || status === 401 || status === 403) return "auth";
+  if (status === 404 || /not found|no longer available/i.test(msg)) return "model";
+  return "error";
+}
+const FRIENDLY = {
+  quota: { status: 429, text: "The company assistant has reached its usage limit for now." },
+  busy: { status: 503, text: "Google Gemini is busy right now." },
+  timeout: { status: 504, text: "Google Gemini took too long to answer." },
+  auth: { status: 502, text: "The company assistant key was not accepted." },
+  model: { status: 502, text: "The configured assistant model is not available." },
+  error: { status: 502, text: "The assistant service could not answer." },
+};
+
 async function geminiOnce(cfg, model, body, timeoutMs) {
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": cfg.key }, body: JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs),
@@ -69,11 +86,11 @@ async function geminiOnce(cfg, model, body, timeoutMs) {
   if (!r.ok) {
     let msg = text.slice(0, 300);
     try { msg = JSON.parse(text).error.message; } catch { /* keep raw */ }
-    throw Object.assign(new Error(`Gemini (${model}) HTTP ${r.status}: ${msg}`), { retry: [404, 429, 500, 503, 504].includes(r.status) || RETRYABLE.test(msg) });
+    throw Object.assign(new Error(`Gemini (${model}) HTTP ${r.status}: ${msg}`), { retry: [404, 429, 500, 503, 504].includes(r.status) || RETRYABLE.test(msg), reason: reasonOf(r.status, msg) });
   }
   const data = JSON.parse(text);
   const cand = (data.candidates || [])[0];
-  if (!cand) throw Object.assign(new Error(`Gemini (${model}) returned no answer`), { retry: true });
+  if (!cand) throw Object.assign(new Error(`Gemini (${model}) returned no answer`), { retry: true, reason: "error" });
   return (cand.content?.parts || []).filter((p) => p.text && !p.thought).map((p) => p.text).join("");
 }
 
@@ -91,24 +108,30 @@ async function callGemini(cfg, model, messages, { json, temperature, maxTokens }
     generationConfig: { temperature, maxOutputTokens: Math.max(2048, maxTokens * 3), ...(json ? { responseMimeType: "application/json" } : {}) },
     ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
   };
-  // Busy models usually recover within seconds: try the fallbacks, then the first model once more.
+  // Each model has its own quota. Try the fallbacks, then the first model once more if it was only busy.
   const models = [model, ...cfg.fallbacks.filter((m) => m !== model), model];
-  const started = Date.now();
+  const started = Date.now(), reasons = new Map();
   let lastError;
   for (let i = 0; i < models.length; i++) {
-    if (i > 0) await new Promise((r) => setTimeout(r, 600 * i));
+    if (["quota", "model"].includes(reasons.get(models[i]))) continue;
+    if (i > 0) await new Promise((r) => setTimeout(r, 400 * Math.min(i, 3)));
     const remaining = TIME_BUDGET_MS - (Date.now() - started);
     if (remaining < 4000) break;
-    const timeout = i === models.length - 1 ? remaining : Math.min(remaining, i === 0 ? 30000 : 20000);
+    const timeout = i === models.length - 1 ? remaining : Math.min(remaining, i === 0 ? 25000 : 18000);
     try {
       const content = await geminiOnce(cfg, models[i], body, timeout);
       return { content, model: models[i] };
     } catch (e) {
-      lastError = e.name === "TimeoutError" ? Object.assign(new Error(`Gemini (${models[i]}) did not answer within ${Math.round(timeout / 1000)} s`), { retry: true }) : e;
+      lastError = e.name === "TimeoutError" ? Object.assign(new Error(`Gemini (${models[i]}) did not answer within ${Math.round(timeout / 1000)} s`), { retry: true, reason: "timeout" }) : e;
+      reasons.set(models[i], lastError.reason);
       if (!lastError.retry) break;
     }
   }
-  throw Object.assign(lastError || new Error("Gemini did not answer"), { status: 502 });
+  // Report the most useful reason: out of quota everywhere beats busy beats anything else.
+  const all = [...reasons.values()];
+  const reason = all.length && all.every((x) => x === "quota" || x === "model") && all.includes("quota") ? "quota"
+    : all.includes("busy") ? "busy" : all.includes("timeout") ? "timeout" : (lastError && lastError.reason) || "error";
+  throw Object.assign(lastError || new Error("Gemini did not answer"), { reason });
 }
 
 async function callOpenAI(cfg, model, messages, { json, temperature, maxTokens }) {
@@ -117,7 +140,7 @@ async function callOpenAI(cfg, model, messages, { json, temperature, maxTokens }
   let r = await send();
   if (r.status === 400 && payload.response_format) { delete payload.response_format; r = await send(); }
   const text = await r.text();
-  if (!r.ok) throw Object.assign(new Error(`Assistant service returned HTTP ${r.status}: ${text.slice(0, 300)}`), { status: 502 });
+  if (!r.ok) throw Object.assign(new Error(`Assistant service returned HTTP ${r.status}: ${text.slice(0, 300)}`), { reason: reasonOf(r.status, text) });
   return JSON.parse(text).choices?.[0]?.message?.content ?? "";
 }
 
@@ -131,9 +154,9 @@ export default async function handler(req, res) {
   }
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   if (!originAllowed(req)) return res.status(403).json({ error: "Requests from this origin are not allowed." });
-  if (!cfg.provider) return res.status(503).json({ error: "The company assistant account is not configured. Set GEMINI_API_KEY in the hosting environment and redeploy." });
-  if (accessCode && !codeMatches(req.headers["x-access-code"], accessCode)) return res.status(401).json({ error: "The access code is missing or not correct." });
-  if (rateLimited(req)) return res.status(429).json({ error: "Too many requests. Wait a minute and try again." });
+  if (!cfg.provider) return res.status(503).json({ error: "The company assistant account is not configured. Set GEMINI_API_KEY in the hosting environment and redeploy.", reason: "unconfigured" });
+  if (accessCode && !codeMatches(req.headers["x-access-code"], accessCode)) return res.status(401).json({ error: "The access code is missing or not correct.", reason: "code" });
+  if (rateLimited(req)) return res.status(429).json({ error: "Too many requests. Wait a minute and try again.", reason: "rate" });
 
   let body = req.body;
   if (typeof body === "string") {
@@ -159,7 +182,8 @@ export default async function handler(req, res) {
     const content = await callOpenAI(cfg, model, messages, opts);
     return res.status(200).json({ content, model, provider: cfg.provider });
   } catch (e) {
-    console.error(`assistant request failed: ${e.message}`);
-    return res.status(e.status || 502).json({ error: e.message || "Assistant request failed" });
+    console.error(`assistant request failed (${e.reason || "error"}): ${e.message}`);
+    const f = FRIENDLY[e.reason] || FRIENDLY.error;
+    return res.status(f.status).json({ error: f.text, reason: e.reason || "error" });
   }
 }

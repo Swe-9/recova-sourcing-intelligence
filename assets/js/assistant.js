@@ -8,7 +8,7 @@ import { capitalise, clean, count, money, normKey, parseNumber, partialRatio, sh
 const KEY = "recova.assistant";
 export const ASSISTANT_DEFAULTS = { provider: "off", base_url: "", model: "", api_key: "", access_code: "", temperature: 0.1, doc_reading: "fallback" };
 export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
-const GEMINI_FALLBACKS = ["gemini-flash-lite-latest", "gemini-3.5-flash"];
+const GEMINI_FALLBACKS = ["gemini-3.1-flash-lite", "gemini-flash-lite-latest"];
 const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta";
 
 export function loadSettings() {
@@ -45,9 +45,11 @@ async function geminiChat(s, messages, { json, maxTokens }) {
   // Try the chosen model, then faster/alternative models when the service is busy or slow.
   const first = s.model || DEFAULT_GEMINI_MODEL;
   const models = [first, ...GEMINI_FALLBACKS.filter((m) => m !== first), first];
+  const spent = new Set(); // models out of quota or unavailable for this key
   let lastError;
   for (const [i, model] of models.entries()) {
-    if (i > 0) await new Promise((r) => setTimeout(r, 600 * i));
+    if (spent.has(model)) continue;
+    if (i > 0) await new Promise((r) => setTimeout(r, 400 * Math.min(i, 3)));
     try {
       const r = await fetch(`${GEMINI_BASE}/models/${encodeURIComponent(model)}:generateContent`, {
         method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": s.api_key }, body: JSON.stringify(body),
@@ -55,16 +57,18 @@ async function geminiChat(s, messages, { json, maxTokens }) {
       if (!r.ok) {
         let msg = (await r.text()).slice(0, 300);
         try { msg = JSON.parse(msg).error.message; } catch (_) { /* keep raw */ }
-        const err = new Error(`Gemini: ${msg}`);
-        if (r.status === 400 || r.status === 401 || r.status === 403) throw Object.assign(err, { final: true });
+        const reason = r.status === 429 || /quota|exhausted/i.test(msg) ? "quota" : r.status === 503 ? "busy" : r.status === 404 ? "model" : [400, 401, 403].includes(r.status) ? "auth" : "error";
+        const err = Object.assign(new Error(`Gemini: ${msg}`), { reason });
+        if (reason === "auth") throw Object.assign(err, { final: true });
+        if (reason === "quota" || reason === "model") spent.add(model);
         throw err;
       }
       const data = await r.json();
       const cand = (data.candidates || [])[0];
-      if (!cand) throw new Error("Gemini returned no answer.");
+      if (!cand) throw Object.assign(new Error("Gemini returned no answer."), { reason: "error" });
       return (cand.content?.parts || []).filter((p) => p.text && !p.thought).map((p) => p.text).join("");
     } catch (e) {
-      lastError = e.name === "TimeoutError" ? new Error(`Gemini (${model}) did not answer in time`) : e;
+      lastError = e.name === "TimeoutError" ? Object.assign(new Error(`Gemini (${model}) did not answer in time`), { reason: "timeout" }) : e;
       if (e.final) throw e;
     }
   }
@@ -88,7 +92,7 @@ export async function chat(s, messages, { json = false, maxTokens = 1800 } = {})
       r = await fetchRetry("/api/assistant", { method: "POST", headers: { "Content-Type": "application/json", ...(s.access_code ? { "x-access-code": s.access_code } : {}) },
         body: JSON.stringify({ messages, json, max_tokens: maxTokens, temperature: s.temperature, model: s.model || undefined }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error || `Assistant service returned HTTP ${r.status}`);
+      if (!r.ok) throw Object.assign(new Error(j.error || `Assistant service returned HTTP ${r.status}`), { reason: j.reason || (r.status === 429 ? "quota" : "error") });
       return j.content;
     }
     if (s.provider === "ollama") {
@@ -104,7 +108,7 @@ export async function chat(s, messages, { json = false, maxTokens = 1800 } = {})
     if (!r.ok) throw new Error(`${s.provider} returned HTTP ${r.status}: ${(await r.text()).slice(0, 200)}`);
     return (await r.json()).choices[0].message.content;
   } catch (e) {
-    if (e instanceof TypeError) throw new Error(`Could not reach the assistant service (${s.provider === "company" ? "company account" : s.provider === "gemini" ? "Google Gemini" : baseUrl(s)}). Check the network connection.`);
+    if (e instanceof TypeError) throw Object.assign(new Error(`Could not reach the assistant service (${s.provider === "company" ? "company account" : s.provider === "gemini" ? "Google Gemini" : baseUrl(s)}). Check the network connection.`), { reason: "network" });
     throw e;
   }
 }
@@ -133,6 +137,19 @@ export async function testConnection(s) {
     const reply = await chat(s, [{ role: "user", content: "Reply with the single word: ready" }], { maxTokens: 16 });
     return { ok: !!String(reply).trim(), message: String(reply).trim() ? "Key verified." : "The service returned an empty reply." };
   } catch (e) { return { ok: false, message: e.message }; }
+}
+
+/** A sentence for the user about why the assistant could not help, depending on whose key was used. */
+export function explainFailure(e, provider) {
+  const own = provider !== "company", r = e && e.reason;
+  if (r === "quota") return own ? "Your API key has reached its usage limit." : "The company assistant has reached its usage limit for now.";
+  if (r === "busy") return "Google Gemini is busy right now.";
+  if (r === "timeout") return "The assistant took too long to answer.";
+  if (r === "auth") return own ? "Your API key was not accepted." : "The company assistant key was not accepted.";
+  if (r === "code") return "The access code is missing or not correct.";
+  if (r === "rate") return "Too many requests in a short time. Wait a minute and try again.";
+  if (r === "network") return "The assistant service could not be reached.";
+  return (e && e.message) || "The assistant could not answer.";
 }
 
 export function parseJson(text) {
@@ -238,7 +255,7 @@ export async function answer(question, analysis, documents, service, history = [
       { role: "user", content: `ANALYSIS DATA (JSON):\n${JSON.stringify(compactAnalysis(analysis)).slice(0, 14000)}\n\nDOCUMENT EXCERPTS:\n${context.slice(0, 9000)}\n\nQUESTION: ${question}` }];
     try { return { answer: tidy(await chat(service, messages)), sources, mode: assistantLabel(service) }; } catch (e) {
       const r = standardAnswer(question, analysis, hits);
-      return { answer: r.answer, sources, mode: "standard", notice: `Assistant unavailable: ${e.message}` };
+      return { answer: r.answer, sources, mode: "standard", notice: explainFailure(e, service.provider), reason: e.reason || "error" };
     }
   }
   return { ...standardAnswer(question, analysis, hits), sources };
@@ -366,7 +383,9 @@ export async function executiveSummary(a, service, useAssistant) {
       const text = await chat(service, [{ role: "system", content: "You are a precise procurement analyst who writes crisp board-level summaries." },
         { role: "user", content: `Write an executive summary of this techno-commercial bid evaluation for the capex committee: 3-5 short plain-text paragraphs, no headings, no bullets, no markdown. Cover scope, ranking, qualification, the recommendation and its conditions, key risks and savings. Copy amounts exactly as given in amounts_as_written, normally using only the short form before the brackets (for example ₹2.57 Cr); never convert raw numbers yourself. Use only numbers present in the data.\n\nDATA:\n${JSON.stringify(compactAnalysis(a)).slice(0, 15000)}` }], { maxTokens: 1200 });
       return { paras: tidy(text).replace(/\*\*/g, "").split("\n").map((p) => p.trim()).filter(Boolean), source: "Assistant" };
-    } catch (_) { /* fall back */ }
+    } catch (e) {
+      return { paras: standardSummary(a), source: "Standard", notice: explainFailure(e, service.provider), reason: e.reason || "error" };
+    }
   }
   return { paras: standardSummary(a), source: "Standard" };
 }

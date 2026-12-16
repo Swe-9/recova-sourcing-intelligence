@@ -1,7 +1,7 @@
 // Browser persistence (IndexedDB) and the document-processing pipeline. Nothing is uploaded to a server.
 import { extOf, readDocument, SUPPORTED } from "./readers.js";
 import { extractStructured } from "./extract.js";
-import { assistantOn, assistantRead, loadSettings } from "./assistant.js";
+import { assistantOn, assistantRead, explainFailure, loadSettings } from "./assistant.js";
 import { fetchRetry } from "./utils.js";
 
 const DB_NAME = "recova-sourcing", DB_VERSION = 1;
@@ -132,7 +132,11 @@ export async function processDocument(id, project, readMode, serviceSettings) {
         ex = await assistantRead(service, doc.filename, raw.text, ex, mode === "always" ? "always" : "fallback");
         if (doc.type_override) ex.doc_type = doc.type_override;
         if (doc.vendor_override) ex.vendor = doc.vendor_override;
-      } catch (e) { ex.warnings.push(`Assistant could not read this document: ${e.message}`); }
+      } catch (e) {
+        const text = explainFailure(e, service.provider);
+        ex.warnings.push(`The assistant could not read this document. ${text}`);
+        ex.assistant_issue = { reason: e.reason || "error", text };
+      }
     } else if (readMode === "always") ex.warnings.push("The assistant is switched off, so the document was read with standard extraction only.");
     Object.assign(doc, { doc_type: ex.doc_type, vendor: ex.vendor || "", status: "processed", error: null, text: raw.text, extracted: ex });
   } catch (e) {

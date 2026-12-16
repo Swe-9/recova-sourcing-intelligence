@@ -54,7 +54,7 @@ Then try:
 4. **Discrepancies**: select a category or bidder bar to filter the list, then export it to CSV.
 5. **Ask** → *"What must be closed before award?"*, then **Report** → **PDF** for a branded evaluation report ready for the capex committee.
 
-The company assistant account is protected with an access code. Without it, every feature still works with standard analysis.
+The assistant runs on the company's Google Gemini key, so it works straight away. If that key is busy or out of quota, the page says so and offers **Use your own API key**: paste a free Gemini key and carry on. Every feature also works without the assistant.
 
 ---
 
@@ -134,8 +134,8 @@ flowchart LR
 
 Users choose on the Sourcing events page (*Assistant → Change*):
 
-1. **Company account** (default when the server has a key): requests go through `/api/assistant`, so the key never reaches the browser. When `ACCESS_CODE` is set, each browser enters the code once.
-2. **Personal API key**: a Google Gemini or OpenAI key, verified with one small call and stored only in that browser.
+1. **Company account** (default when the server has a key): requests go through `/api/assistant`, so the key never reaches the browser. If `ACCESS_CODE` is set, each browser enters the code once.
+2. **Personal API key**: a Google Gemini or OpenAI key, verified with one small call and stored only in that browser. Whenever the company account cannot answer (usage limit reached, service busy, key rejected), Ask, document reading and the report explain why and offer **Use your own API key**.
 3. **Off**: standard analysis only.
 
 Administrators can also point to any OpenAI-compatible endpoint or a local Ollama server under *Administration → Integrations*.
@@ -169,6 +169,7 @@ node tools/dev-server.mjs 3000      # site and /api/assistant on http://127.0.0.
 | `node tools/build-workspace.mjs --check` | Reads every workspace document with the site's own modules and writes `workspace/index.json` (needs xlsx, jszip, pdfjs-dist) |
 | `python tests/e2e_test.py` | 142 browser checks: every page, button, chart, upload, export and download, plus an axe-core accessibility scan |
 | `python tests/assistant_test.py` | Company account and personal-key flows against the live provider (`PERSONAL_KEY=…`) |
+| `python tests/fallback_test.py` | With a server whose company key fails: the reason is shown, *Use your own API key* opens the dialog, and answers work with the personal key |
 | `python tests/date_shift_test.py` | Opens the workspace with the browser clock in the future and checks the calendar moves with it |
 | `python tools/capture_screenshots.py` | Refreshes the images in `docs/images` |
 
@@ -217,9 +218,9 @@ Or push the folder to a Git repository and import it in Vercel with framework pr
 | :--- | :--- |
 | `GEMINI_API_KEY` | Google Gemini key for the company assistant account |
 | `GEMINI_MODEL` | Default `gemini-3.5-flash-lite` |
-| `GEMINI_FALLBACK_MODELS` | Tried when the first model is busy or slow. Default `gemini-flash-lite-latest,gemini-3.5-flash` |
+| `GEMINI_FALLBACK_MODELS` | Tried in order when the first model is busy, slow or out of quota (each model has its own quota). Default `gemini-3.1-flash-lite,gemini-flash-lite-latest` |
 | `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL` | Any OpenAI-compatible provider, used when no Gemini key is set |
-| `ACCESS_CODE` | Optional shared code that users enter under *Administration → Integrations* |
+| `ACCESS_CODE` | Optional. When set, browsers must enter this code before using the company account (not set on the live site) |
 | `RATE_LIMIT_PER_MIN` | Requests per minute per client address. Default 30 |
 | `ALLOWED_ORIGINS` | Extra origins allowed to call `/api/assistant`, comma separated |
 | `ALLOW_MODEL_OVERRIDE` | `true` lets users choose the model name |

@@ -74,11 +74,27 @@ function scoreBar(v) {
   const c = v >= 80 ? "ok" : v >= 60 ? "warn" : "bad";
   return `<div class="score-cell"><div class="bar ${c}"><span style="width:${Math.max(2, Math.min(100, v))}%"></span></div><b>${fmt(v)}</b></div>`;
 }
-function toast(msg, kind = "") {
+function toast(msg, kind = "", action = null) {
   const el = document.createElement("div");
-  el.className = `toast ${kind}`; el.textContent = msg;
+  el.className = `toast ${kind}`;
+  el.innerHTML = `<span>${esc(msg)}</span>`;
+  if (action) {
+    const b = document.createElement("button");
+    b.className = "toast-action"; b.textContent = action.label;
+    b.onclick = () => { el.remove(); action.onClick(); };
+    el.appendChild(b);
+  }
   $("#toast-root").appendChild(el);
-  setTimeout(() => el.remove(), kind === "error" ? 7000 : 3500);
+  setTimeout(() => el.remove(), action ? 12000 : kind === "error" ? 7000 : 3500);
+}
+
+/** When the assistant cannot help, explain why and offer to switch to the user's own key. */
+function offerOwnKey(text, onDone) {
+  toast(text, "error", { label: serviceMode() === "personal" ? "Change API key" : "Use your own API key", onClick: () => assistantDialog(onDone, "personal") });
+}
+const ownKeyButton = () => `<button type="button" class="link-btn" data-own-key>${serviceMode() === "personal" ? "Change your API key" : "Use your own API key"}</button>`;
+function bindOwnKey(root, onDone) {
+  $$("[data-own-key]", root).forEach((b) => (b.onclick = () => assistantDialog(onDone, "personal")));
 }
 let modalSeq = 0;
 function modal({ title, body, foot = "", wide = false, narrow = false, onClose }) {
@@ -200,9 +216,9 @@ function serviceMode() {
 const needsCode = () => state.service.provider === "company" && !!state.company.access_code_required && !state.service.access_code;
 function applySettings(cfg) { state.service = cfg; saveSettings(cfg); state.report = null; }
 
-function assistantDialog(onDone) {
+function assistantDialog(onDone, preselect) {
   const saved = loadPersonal(), px = state.company;
-  let sel = serviceMode() === "custom" ? "off" : serviceMode();
+  let sel = preselect || (serviceMode() === "custom" ? "off" : serviceMode());
   const m = modal({ title: "Assistant",
     body: `<p class="muted small" style="margin:0">The assistant answers questions, reads unstructured documents and drafts report summaries.</p>
       <div class="svc-opts">
@@ -218,7 +234,7 @@ function assistantDialog(onDone) {
           <label class="field">Provider<select id="pk-provider"><option value="gemini">Google Gemini</option><option value="openai">OpenAI</option></select></label>
           <label class="field">API key<input type="password" id="pk-key" autocomplete="off" spellcheck="false" placeholder="${saved ? `Saved key ending ${esc(saved.api_key.slice(-4))}` : "Paste your API key"}" /></label>
         </div>
-        <p class="small muted" style="margin:10px 0 0">Stored only in this browser. Requests go directly to the provider.${saved ? ' <a href="#" id="pk-remove">Remove saved key</a>' : ""}</p>
+        <p class="small muted" style="margin:10px 0 0">Stored only in this browser. Requests go directly to the provider. No key yet? <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free Gemini key</a>.${saved ? ' <a href="#" id="pk-remove">Remove saved key</a>' : ""}</p>
       </div><div id="pk-msg"></div>`,
     foot: '<button class="btn btn-secondary" id="as-cancel">Cancel</button><button class="btn btn-primary" id="as-save">Save</button>' });
   const sync = () => {
@@ -446,6 +462,7 @@ function renderEvents(el) {
   if ($("#ev-q")) $("#ev-q").oninput = (e) => { state.evQuery = e.target.value; renderEventTable(); };
   renderEventTable();
   $("#as-change").onclick = () => assistantDialog(() => renderEvents(el));
+  bindOwnKey(el, () => renderEvents(el));
 }
 
 const EVENT_SORT = {
@@ -500,7 +517,7 @@ function assistantCard() {
   return panel("Assistant", `<div class="assist"><span class="assist-dot ${on ? "on" : ""}"></span><div><b>${esc(label)}</b>
       <small>${on ? "Q&amp;A, document reading and report summaries" : "Standard analysis only"}</small></div>
       <button class="btn btn-secondary btn-sm" id="as-change">Change</button></div>
-    <p class="small muted" style="margin:12px 0 0">You can use your own API key instead of the company account.</p>`);
+    <p class="small muted" style="margin:12px 0 0">${mode === "personal" ? "Using your own API key from this browser." : "If the company account is busy or out of quota, you can use your own key."} ${ownKeyButton()}</p>`);
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -680,7 +697,15 @@ function renderDocuments(el) {
     if (act("vendor")) act("vendor").onchange = async (e) => { await attempt(() => store.updateDocumentMeta(id, state.project, { vendor: e.target.value }), "Bidder updated"); refreshEvent(); };
     act("view").onclick = () => documentModal(id);
     act("rerun").onclick = async (e) => { working(e.currentTarget); await attempt(() => store.processDocument(id, state.project, "off"), "Document read again"); refreshEvent(); };
-    if (act("assist")) act("assist").onclick = async (e) => { working(e.currentTarget); await attempt(() => store.processDocument(id, state.project, "always", serviceConfig()), "Document updated"); refreshEvent(); };
+    if (act("assist")) act("assist").onclick = async (e) => {
+      working(e.currentTarget);
+      let updated = null;
+      await attempt(async () => { updated = await store.processDocument(id, state.project, "always", serviceConfig()); });
+      const issue = updated && updated.extracted && updated.extracted.assistant_issue;
+      if (issue) offerOwnKey(`${issue.text} The document was read with standard extraction.`, () => refreshEvent());
+      else if (updated && updated.status !== "error") toast("Document updated", "ok");
+      refreshEvent();
+    };
     act("dl").onclick = async () => { const f = await store.getFile(id); if (f) downloadBlob(f.blob, doc.filename); else toast("The original file is not available", "error"); };
     act("del").onclick = async () => {
       if (!(await confirmDialog({ title: "Remove document", body: `Remove <b>${esc(doc.filename)}</b> from this event? The evaluation is recalculated without it.`, ok: "Remove", danger: true }))) return;
@@ -924,7 +949,10 @@ function renderAsk(el) {
   const p = state.project;
   const sugg = ["Which bidder do you recommend and why?", "What must be closed before award?", "Compare payment and delivery terms", "Where can we reduce cost?",
     "Which bidders have critical deviations?", "Compare warranty offered by each bidder"];
-  el.innerHTML = `<div class="qa"><section class="panel chat"><div class="panel-head"><h2>Ask about ${esc(p.code || "this event")}</h2><button class="btn btn-ghost btn-sm" id="clear-chat">Clear</button></div>
+  const svc = serviceConfig(), svcOn = assistantOn(svc);
+  const svcLabel = !svcOn ? "Standard analysis" : serviceMode() === "company" ? "Company account" : serviceMode() === "personal" ? "Your own key" : assistantLabel(svc);
+  el.innerHTML = `<div class="qa"><section class="panel chat"><div class="panel-head"><h2>Ask about ${esc(p.code || "this event")}</h2>
+      <div class="row"><span class="small muted">Assistant: <b id="ask-svc">${esc(svcLabel)}</b></span><button class="btn btn-ghost btn-sm" id="ask-change">Change</button><button class="btn btn-ghost btn-sm" id="clear-chat">Clear</button></div></div>
       <div class="chat-log" id="chat-log"></div>
       <div class="chat-input"><textarea id="q" aria-label="Question" placeholder="Ask about bids, deviations, terms or a line item" rows="1"></textarea><button class="btn btn-primary" id="send">Ask</button></div></section>
     ${panel("Try asking", `<div class="suggest">${sugg.map((q) => `<button>${icon("arrow", "sm")}${esc(q)}</button>`).join("")}</div>`, { flush: true })}</div>`;
@@ -932,8 +960,10 @@ function renderAsk(el) {
   const render = () => {
     log.innerHTML = state.messages.length ? state.messages.map((m) => (m.role === "user" ? `<div class="msg user"><div class="bubble">${esc(m.content)}</div></div>`
       : `<div class="msg assistant"><div class="bubble">${md(m.content)}
+        ${m.meta && m.meta.notice ? `<div class="msg-note">${esc(m.meta.notice)} This answer uses standard analysis. ${ownKeyButton()}</div>` : ""}
         ${m.meta && m.meta.sources && m.meta.sources.length ? `<details class="meta"><summary>Sources</summary>${m.meta.sources.map((x) => `<div class="small" style="margin-top:6px"><b>${esc(x.source)}</b> <span class="muted">${esc(x.excerpt.slice(0, 200))}…</span></div>`).join("")}</details>` : ""}</div></div>`)).join("")
       : `<div class="empty">${icon("msg", "big")}<b>Ask a question</b>Answers draw on this event's evaluation and documents.</div>`;
+    bindOwnKey(log, () => renderAsk(el));
     log.scrollTop = log.scrollHeight;
   };
   render();
@@ -949,7 +979,7 @@ function renderAsk(el) {
     $("#send").disabled = true;
     try {
       const r = await answer(q, state.analysis, state.documents, serviceConfig(), history);
-      const msg = { role: "assistant", content: r.answer, meta: { sources: r.sources } };
+      const msg = { role: "assistant", content: r.answer, meta: { sources: r.sources, ...(r.notice ? { notice: r.notice, reason: r.reason } : {}) } };
       state.messages.push(msg);
       await store.addMessage(state.project.id, "user", q);
       await store.addMessage(state.project.id, "assistant", r.answer, msg.meta);
@@ -962,6 +992,7 @@ function renderAsk(el) {
   $("#q").addEventListener("input", (e) => { e.target.style.height = "auto"; e.target.style.height = `${Math.min(e.target.scrollHeight + 2, 160)}px`; });
   $$(".suggest button", el).forEach((b) => (b.onclick = () => send(b.textContent)));
   $("#clear-chat").onclick = async () => { await store.clearMessages(state.project.id); state.messages = []; render(); };
+  $("#ask-change").onclick = () => assistantDialog(() => renderAsk(el));
 }
 
 // ---- Report -------------------------------------------------------------------------------------
@@ -988,7 +1019,7 @@ async function renderReport(el) {
   const tbl = (head, rows, num = []) => `<div class="table-wrap"><table class="data"><thead><tr>${head.map((h, i) => `<th class="${num.includes(i) ? "num" : ""}">${esc(h)}</th>`).join("")}</tr></thead>
     <tbody>${rows.map((row) => `<tr>${row.map((c, i) => `<td class="${num.includes(i) ? "num" : ""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   const nv = r.price_comparison.vendors.length, dc = r.doc_control;
-  doc.innerHTML = `<div class="rep-head"><div><div class="co"><img src="/assets/logo.svg" alt="" width="30" height="30" />${esc(BRAND.wordmark)}</div>
+  doc.innerHTML = `${r.summary_notice ? `<div class="callout no-print" style="margin-bottom:18px">${esc(r.summary_notice)} The executive summary below uses standard analysis. ${ownKeyButton()}</div>` : ""}<div class="rep-head"><div><div class="co"><img src="/assets/logo.svg" alt="" width="30" height="30" />${esc(BRAND.wordmark)}</div>
       <h1>${esc(r.title)}</h1><div class="muted">${esc(r.project.name)}</div></div>
       <table class="doc-control"><tbody>${dc.map(([key, v]) => `<tr><td>${esc(key)}</td><td>${esc(v)}</td></tr>`).join("")}</tbody></table></div>
     <div class="grid g4">
@@ -1019,6 +1050,7 @@ async function renderReport(el) {
     <h2>10. Next steps</h2><ol>${r.next_steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
     <h2>11. Basis of evaluation</h2><ul class="small">${r.methodology.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
     <h2>12. Documents</h2>${tbl(["Document", "Type", "Bidder"], r.documents.map((d) => [esc(d.filename), esc(TYPE_LABEL[d.type] || d.type), esc(d.vendor)]))}`;
+  bindOwnKey(doc, () => { state.report = null; renderReport(el); });
 }
 
 // ---- Settings (event details and criteria) -------------------------------------------------------
