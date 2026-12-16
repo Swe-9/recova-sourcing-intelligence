@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="Recova">
+  <rect x="1" y="1" width="38" height="38" rx="9" fill="#0a4554"/>
+  <path d="M28.4 14.2A10 10 0 1 0 30 20" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M29.6 9.6v5.2h-5.2" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M21.4 13.4 17 20.6h5l-3.2 6" fill="none" stroke="#f0b429" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

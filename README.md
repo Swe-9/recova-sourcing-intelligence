@@ -1,0 +1,298 @@
+<div align="center">
+
+<img src="assets/logo.svg" alt="Recova logo" width="72" height="72">
+
+# Recova Sourcing Intelligence
+
+### Techno-commercial bid evaluation for battery recycling plant and equipment.
+
+Upload the BOQ, the technical specification and every bidder's quotation, in PDF, Excel or Word.<br>
+Recova Sourcing Intelligence compares the bids like for like, checks every line and parameter, flags what needs clarifying, finds savings and writes the evaluation report.
+
+<p>
+  <img alt="JavaScript ES modules" src="https://img.shields.io/badge/JavaScript-ES%20modules-F7DF1E?logo=javascript&logoColor=black">
+  <img alt="No build step" src="https://img.shields.io/badge/build-none-0f6e84">
+  <img alt="Vercel" src="https://img.shields.io/badge/hosting-Vercel-000000?logo=vercel&logoColor=white">
+  <img alt="Documents" src="https://img.shields.io/badge/reads-PDF%20%7C%20Excel%20%7C%20Word%20%7C%20CSV-0a4554">
+  <img alt="Google Gemini" src="https://img.shields.io/badge/assistant-Google%20Gemini%20(optional)-8E75B2?logo=googlegemini&logoColor=white">
+  <img alt="Browser checks" src="https://img.shields.io/badge/checks-114%20browser%20%2B%20axe--core-157347">
+</p>
+
+<p>
+  <a href="#try-it-in-30-seconds">Try it</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#deployment">Deployment</a> ·
+  <a href="#security-and-privacy">Security</a>
+</p>
+
+<img src="docs/images/events.jpg" alt="The sourcing events register: four headline figures, a status filter, the events table with owner, bid due date, recommended bidder, value and open issues, and a list of items that need attention" width="100%">
+
+<sub><i>The sourcing events register: what is under evaluation, what it is worth, and what needs attention this week.</i></sub>
+
+</div>
+
+---
+
+## Try it in 30 seconds
+
+```sh
+node tools/dev-server.mjs 3000      # then open http://127.0.0.1:3000
+```
+
+The first visit opens the standard workspace: six sourcing events and 27 bid documents for a lithium-ion battery recycler with plants in Hosur and Chakan.
+
+Then try:
+
+1. **RFQ-2026-014 → Summary**: Novaflow is the lowest bid but is not qualified (SS316L offered against SS904L, installation missing), so Shreeji is recommended at ₹2.57 Cr.
+2. **Technical**: the compliance matrix converts units before comparing (kW and HP, bar and psi, m³/h and l/min) and marks every deviation.
+3. **Discrepancies**: arithmetic errors, a quantity mismatch, missing scope, offers about to expire. Filter by bidder or severity, then export to CSV.
+4. **Ask** → *"What must be closed before award?"*: an answer drawn from the evaluation and the bid documents.
+5. **Report** → **PDF**: a branded evaluation report with a document-control block, ready for the capex committee.
+
+---
+
+## Features
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### Sourcing events
+A register of RFQs with site, category, owner, bid due date, status pipeline, recommended bidder, value and open issues. Search, filter and sort; *Needs attention* lists expiring offers, high-severity issues and recommendations waiting for approval.
+
+### Document reading
+PDF tables are rebuilt from text positions; Excel, Word and CSV are read directly. Each file is classified as a BOQ, specification or quotation, and the bidder, line items, totals, commercial terms and technical parameters are extracted. Anything can be corrected in the document view.
+
+### Commercial evaluation
+Bids are compared at BOQ quantities, ex-GST, with loadings for missing scope, open freight, payment terms (cost of capital) and late delivery. Foreign-currency bids are converted. L1/L2/L3 ranking, line-by-line rates and a terms comparison.
+
+### Technical compliance
+A unit-aware matrix for limits, ranges, ± tolerances, IP/IE/PN classes and material grades (SS904L is not SS316L). Critical parameters count double; vague replies such as "as per design" are flagged for clarification.
+
+</td>
+<td width="50%" valign="top">
+
+### Discrepancies and savings
+Arithmetic and total errors, tax errors, quantity and unit mismatches, missing or extra items, rate outliers, missing terms, offer expiry, exclusions and declared deviations. Savings come from negotiation targets, error recovery, quantity alignment, payment and freight terms, split awards and right-sizing.
+
+### Ask
+Plain-language questions about bids, terms, deviations or a single line item. Answers use the evaluation and the relevant passages of the documents, with sources listed under each answer.
+
+### Reports
+PDF and Excel reports with ranking, weighted scores, cost build-up, terms, line items, compliance, discrepancies, savings, next steps and the basis of evaluation. JSON export and a print view.
+
+### Settings, backup and branding
+Per-event scoring weights, pass marks, loadings and exchange rates. Backup and restore of all events. Company name, product name, department and report prefix live in one file.
+
+</td>
+</tr>
+</table>
+
+<div align="center">
+
+<img src="docs/images/technical.jpg" alt="The technical compliance matrix for RFQ-2026-014: each requirement with what each bidder offered, coloured compliant, to clarify, deviation or not stated, and a compliance score per bidder" width="85%">
+
+<sub><i>Technical compliance: every requirement against every offer, with units converted and critical parameters marked.</i></sub>
+
+</div>
+
+---
+
+## How it works
+
+```mermaid
+flowchart LR
+    U["Uploads<br/>BOQ · specification<br/>quotations"] --> R["Read in the browser<br/>PDF · Excel · Word · CSV"]
+    R --> X["Extract<br/>type · bidder · lines<br/>terms · parameters"]
+    X --> D[("Browser storage<br/>IndexedDB")]
+    D --> E["Evaluate<br/>BOQ matching · loadings<br/>compliance · scoring"]
+    E --> F["Discrepancies<br/>and savings"]
+    E --> Q["Ask"]
+    E --> P["Report<br/>PDF · Excel · JSON"]
+    Q -. optional .-> A["Assistant<br/>company account<br/>or personal key"]
+    P -. optional .-> A
+```
+
+- **Everything runs in the browser.** Documents are read, evaluated and stored on the user's device. The site is static, with no build step and no database.
+- **One evaluation method for every event.** Each quotation is matched to the BOQ line by line, priced at BOQ quantities, loaded for gaps and terms, checked against the specification and scored with the event's weights. Bidders below the technical pass mark, with critical deviations or with too little scope are not qualified.
+- **The assistant is optional.** With it, answers are written in free text, unstructured documents can be read and the report gets a written executive summary. Without it, every feature still works with standard analysis.
+
+<details>
+<summary><b>Which assistant is used for a request?</b></summary>
+
+<br>
+
+Users choose on the Sourcing events page (*Assistant → Change*):
+
+1. **Company account** (default when the server has a key): requests go through `/api/assistant`, so the key never reaches the browser.
+2. **Personal API key**: a Google Gemini or OpenAI key, verified with one small call and stored only in that browser.
+3. **Off**: standard analysis only.
+
+Administrators can also point to any OpenAI-compatible endpoint or a local Ollama server under *Administration → Integrations*.
+
+</details>
+
+---
+
+## Quick start
+
+> **Requirements:** Node.js 18 or later. Any recent Chrome, Edge, Firefox or Safari.
+
+```sh
+cp .env.example .env.local          # optional: add GEMINI_API_KEY for the company assistant account
+node tools/dev-server.mjs 3000      # site and /api/assistant on http://127.0.0.1:3000
+```
+
+- **No key?** Leave `.env.local` empty. The assistant shows as *Off* and everything else works.
+- **A free Gemini key** is available from [Google AI Studio](https://aistudio.google.com/apikey).
+
+<details>
+<summary><b>All commands</b></summary>
+
+<br>
+
+| Command | What it does |
+| :--- | :--- |
+| `node tools/dev-server.mjs 3000` | Serves the site with the same headers as production and runs `/api/assistant` from `.env.local` |
+| `sh tools/deploy.sh` | Links the Vercel project, copies the assistant settings from `.env.local` and deploys to production |
+| `python3 tools/make_documents.py` | Recreates the workspace bid documents in `workspace/<RFQ>/` (needs reportlab, openpyxl, python-docx) |
+| `node tools/build-workspace.mjs --check` | Reads every workspace document with the site's own modules and writes `workspace/index.json` (needs xlsx, jszip, pdfjs-dist) |
+| `python tests/e2e_test.py` | 114 browser checks: every page, button, upload, export and download, plus an axe-core accessibility scan |
+| `python tests/assistant_test.py` | Company account and personal-key flows against the live provider (`PERSONAL_KEY=…`) |
+| `python tests/date_shift_test.py` | Opens the workspace with the browser clock in the future and checks the calendar moves with it |
+| `python tools/capture_screenshots.py` | Refreshes the images in `docs/images` |
+
+Run `build-workspace.mjs` again after changing the reading or extraction code, because the workspace stores extracted data.
+
+</details>
+
+<details>
+<summary><b>Standard workspace</b></summary>
+
+<br>
+
+Loaded automatically on first visit. Event dates move forward in whole weeks to the day the workspace is opened, so offer validity stays realistic.
+
+| RFQ | Package | Site | Status |
+| :--- | :--- | :--- | :--- |
+| RFQ-2026-014 | HMP-2 Leaching & Purification Package | Hydrometallurgy Plant 2, Hosur | Under evaluation |
+| RFQ-2026-017 | Battery Discharge & Dismantling Stations | Pre-treatment Plant 1, Chakan | Under evaluation |
+| RFQ-2026-011 | Pre-treatment Line 2: Shredding & Black-Mass Separation | Pre-treatment Plant 1, Chakan | Recommended |
+| RFQ-2026-009 | MVR Crystalliser: Nickel & Cobalt Sulphate | Hydrometallurgy Plant 2, Hosur | Clarifications |
+| RFQ-2026-006 | Effluent Treatment & ZLD Plant, 150 KLD | Hydrometallurgy Plant 2, Hosur | Awarded |
+| RFQ-2026-019 | ICP-OES Analyser for Metals Assay | Central Quality Laboratory, Hosur | Draft, awaiting bids |
+
+*Administration → Data & backup → Restore standard workspace* reloads it at any time; *Clear all data* starts empty.
+
+</details>
+
+---
+
+## Deployment
+
+The site is about 1.5 MB including the workspace documents. pdf.js, SheetJS, JSZip and jsPDF load from public CDNs only when a feature needs them.
+
+```sh
+sh tools/deploy.sh
+```
+
+Or push the folder to a Git repository and import it in Vercel with framework preset **Other** and an empty build command. `.env.local` is never deployed; add the variables below under *Vercel → Project → Settings → Environment Variables* and redeploy.
+
+<details>
+<summary><b>Environment variables</b></summary>
+
+<br>
+
+| Variable | Purpose |
+| :--- | :--- |
+| `GEMINI_API_KEY` | Google Gemini key for the company assistant account |
+| `GEMINI_MODEL` | Default `gemini-3.5-flash-lite` |
+| `GEMINI_FALLBACK_MODELS` | Tried when the first model is busy or slow. Default `gemini-flash-lite-latest,gemini-3.5-flash` |
+| `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL` | Any OpenAI-compatible provider, used when no Gemini key is set |
+| `ACCESS_CODE` | Optional shared code that users enter under *Administration → Integrations* |
+| `RATE_LIMIT_PER_MIN` | Requests per minute per client address. Default 30 |
+| `ALLOWED_ORIGINS` | Extra origins allowed to call `/api/assistant`, comma separated |
+| `ALLOW_MODEL_OVERRIDE` | `true` lets users choose the model name |
+
+</details>
+
+<details>
+<summary><b>Branding</b></summary>
+
+<br>
+
+Edit `assets/js/config.js` (company, legal name, wordmark, product, department, report prefix, version, statuses and categories) and replace `assets/logo.svg`. Reports, page titles and backups pick up the changes.
+
+</details>
+
+---
+
+## Security and privacy
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**Documents stay on the device.** Files are read and stored in the browser's IndexedDB. Nothing is uploaded unless the assistant is used, and then only the question and the relevant excerpts are sent.
+
+**Keys stay where they belong.** The company key lives only in the hosting environment and is used by `/api/assistant`. Personal keys stay in the user's browser and go straight to the provider.
+
+</td>
+<td width="50%" valign="top">
+
+**The gateway is locked down.** Calls from other websites are refused, and there is an optional access code, per-client rate limiting, request size limits, a 55-second time budget and no caching of responses.
+
+**Strict browser headers.** Content Security Policy, frame blocking, no MIME sniffing, a strict referrer policy, HSTS and a restrictive permissions policy on every response.
+
+</td>
+</tr>
+</table>
+
+<details>
+<summary><b>More detail: architecture and layout</b></summary>
+
+<br>
+
+```text
+index.html               application shell
+404.html                 not-found page
+assets/app.css           theme
+assets/logo.svg          logo
+assets/js/config.js      branding, statuses, categories
+assets/js/app.js         routing and all views
+assets/js/store.js       IndexedDB storage, document pipeline, backup, workspace import
+assets/js/readers.js     PDF, Excel, Word, CSV and text readers
+assets/js/extract.js     document type, bidder, line items, totals, terms, parameters
+assets/js/specs.js       specification values, units and compliance rules
+assets/js/engine.js      matching, loadings, scoring, discrepancies, savings
+assets/js/assistant.js   provider clients, retrieval, Q&A, executive summary, assisted reading
+assets/js/report.js      report model and PDF, Excel and JSON export
+api/assistant.js         Vercel function for the company assistant account
+workspace/               standard workspace: bid documents and index.json
+tools/                   local server, deployment, workspace builders, screenshots (not deployed)
+tests/                   browser tests (not deployed)
+docs/images/             README images (not deployed)
+```
+
+</details>
+
+---
+
+## Known limitations
+
+- Scanned, image-only PDFs need OCR, which is not included. Text-based PDFs, Excel, Word and CSV are read directly.
+- Data belongs to one browser on one device. Use *Data & backup* to move events; backups do not include the original files.
+- Very unusual table layouts may need corrections in the document view, or a read with the assistant.
+- Exchange rates are set per event and are not fetched live.
+
+---
+
+<div align="center">
+
+**[Quick start](#quick-start)** · **[Deployment](#deployment)** · **[Security](#security-and-privacy)**
+
+<sub>Built with JavaScript ES modules, pdf.js, SheetJS, JSZip, jsPDF and Vercel Functions. © 2026 Recova Materials Pvt Ltd. Internal use only.</sub>
+
+</div>

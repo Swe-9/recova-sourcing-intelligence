@@ -1,0 +1,75 @@
+"""Capture the README screenshots into docs/images. Not deployed.
+
+    node tools/dev-server.mjs 3000
+    python tools/capture_screenshots.py [http://127.0.0.1:3000]
+
+Needs Playwright (pip install playwright) and Google Chrome.
+"""
+import asyncio
+import os
+import sys
+
+from playwright.async_api import async_playwright
+
+URL = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3000"
+OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "images")
+EVENT = "evt-2026-014"
+
+
+async def snap(page, name, clip_height=None, full=False):
+    await page.wait_for_timeout(400)
+    opts = {"path": os.path.join(OUT, f"{name}.jpg"), "type": "jpeg", "quality": 86}
+    if full:
+        opts["full_page"] = True
+    elif clip_height:
+        opts["clip"] = {"x": 0, "y": 0, "width": page.viewport_size["width"], "height": clip_height}
+    await page.screenshot(**opts)
+    print("saved", name)
+
+
+async def main():
+    os.makedirs(OUT, exist_ok=True)
+    async with async_playwright() as p:
+        browser = await p.chromium.launch(channel="chrome", headless=True)
+        ctx = await browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1.5)
+        page = await ctx.new_page()
+        await page.goto(URL + "/")
+        await page.locator("tr.click").first.wait_for(timeout=30000)
+        await snap(page, "events", clip_height=900)
+
+        await page.goto(f"{URL}/#/event/{EVENT}/summary")
+        await page.wait_for_selector(".kpi.lead")
+        await snap(page, "summary", clip_height=900)
+        for tab in ["commercial", "technical", "discrepancies", "savings"]:
+            await page.goto(f"{URL}/#/event/{EVENT}/{tab}")
+            await page.wait_for_selector("#tab-content .panel")
+            await snap(page, tab, clip_height=900)
+
+        await page.goto(f"{URL}/#/event/{EVENT}/documents")
+        await page.wait_for_selector("tr[data-id]")
+        await page.locator('tr[data-id]:has-text("Shreeji") [data-act="view"]').click()
+        await page.wait_for_selector(".modal table.edit")
+        await snap(page, "document", clip_height=900)
+        await page.keyboard.press("Escape")
+
+        await page.goto(f"{URL}/#/event/{EVENT}/ask")
+        await page.wait_for_selector("#q")
+        await page.fill("#q", "Which bidder do you recommend, and what must be closed before award?")
+        await page.press("#q", "Enter")
+        await page.locator(".msg.assistant").first.wait_for(timeout=120000)
+        await page.locator(".thinking").wait_for(state="detached", timeout=120000)
+        await snap(page, "ask", clip_height=900)
+
+        await page.goto(f"{URL}/#/event/{EVENT}/report")
+        await page.locator("#report-doc h1").wait_for(timeout=120000)
+        await snap(page, "report", clip_height=900)
+
+        m = await ctx.new_page()
+        await m.set_viewport_size({"width": 390, "height": 844})
+        await m.goto(f"{URL}/#/event/{EVENT}/summary")
+        await m.wait_for_selector(".kpi.lead")
+        await snap(m, "mobile", clip_height=844)
+        await browser.close()
+
+
+asyncio.run(main())

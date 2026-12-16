@@ -1,0 +1,7 @@
+tests
+tools
+docs
+README.md
+.env
+.env.*
+*.md

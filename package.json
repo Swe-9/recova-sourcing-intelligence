@@ -1,0 +1,16 @@
+{
+  "name": "recova-sourcing-intelligence",
+  "version": "1.4.2",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Techno-commercial bid evaluation for battery recycling plant and equipment: BOQs, specifications and vendor quotations.",
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/dev-server.mjs 3000",
+    "deploy": "sh tools/deploy.sh",
+    "workspace": "python3 tools/generate_samples.py && node tools/build-seed.mjs --check"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
