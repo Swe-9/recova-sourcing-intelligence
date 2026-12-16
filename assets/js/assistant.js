@@ -71,13 +71,21 @@ async function geminiChat(s, messages, { json, maxTokens }) {
   throw lastError;
 }
 
+/** fetch() with one retry when the connection drops (a network error, not an HTTP error response). */
+async function fetchRetry(url, options = {}, timeoutMs = 0) {
+  for (let attempt = 0; ; attempt++) {
+    try { return await fetch(url, timeoutMs ? { ...options, signal: AbortSignal.timeout(timeoutMs) } : options); }
+    catch (e) { if (attempt >= 1 || !(e instanceof TypeError || e.name === "TimeoutError")) throw e.name === "TimeoutError" ? new TypeError("timeout") : e; }
+  }
+}
+
 export async function chat(s, messages, { json = false, maxTokens = 1800 } = {}) {
   if (!assistantOn(s)) throw new Error("The assistant is switched off.");
   let r;
   try {
     if (s.provider === "gemini") return await geminiChat(s, messages, { json, maxTokens });
     if (s.provider === "company") {
-      r = await fetch("/api/assistant", { method: "POST", headers: { "Content-Type": "application/json", ...(s.access_code ? { "x-access-code": s.access_code } : {}) },
+      r = await fetchRetry("/api/assistant", { method: "POST", headers: { "Content-Type": "application/json", ...(s.access_code ? { "x-access-code": s.access_code } : {}) },
         body: JSON.stringify({ messages, json, max_tokens: maxTokens, temperature: s.temperature, model: s.model || undefined }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || `Assistant service returned HTTP ${r.status}`);
@@ -102,7 +110,7 @@ export async function chat(s, messages, { json = false, maxTokens = 1800 } = {})
 }
 
 export async function listModels(s) {
-  if (s.provider === "company") { const r = await fetch("/api/assistant"); const j = await r.json(); return j.model ? [j.model] : []; }
+  if (s.provider === "company") { const j = await companyAccountStatus(); return j.model ? [j.model] : []; }
   if (s.provider === "gemini") {
     const r = await fetch(`${GEMINI_BASE}/models?pageSize=200`, { headers: { "x-goog-api-key": s.api_key } });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -116,7 +124,7 @@ export async function listModels(s) {
 }
 
 export async function companyAccountStatus() {
-  try { const r = await fetch("/api/assistant"); if (!r.ok) return { configured: false }; return await r.json(); } catch (_) { return { configured: false }; }
+  try { const r = await fetchRetry("/api/assistant", { cache: "no-store" }, 8000); if (!r.ok) return { configured: false }; return await r.json(); } catch (_) { return { configured: false }; }
 }
 
 export async function testConnection(s) {

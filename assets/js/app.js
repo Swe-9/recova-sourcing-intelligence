@@ -1141,8 +1141,17 @@ function newEventModal() {
     $("#view").innerHTML = '<div class="page"><div class="empty" style="padding:120px 20px"><div class="spinner dark" style="margin:0 auto 12px;width:22px;height:22px"></div>Loading workspace</div></div>';
     try { await loadWorkspace(); await loadProjects(); } catch (e) { toast(e.message, "error"); }
   }
-  state.company = await companyP;
-  if (!hasSavedSettings() && state.company.configured) state.service = { ...ASSISTANT_DEFAULTS, provider: "company" };
+  // Use the company account by default when the server offers one. Do not hold the first page for a slow network.
+  let applied = false;
+  const applyCompany = (c) => {
+    if (applied) return;
+    applied = true;
+    state.company = c;
+    if (!hasSavedSettings() && c.configured) state.service = { ...ASSISTANT_DEFAULTS, provider: "company" };
+  };
+  const early = await Promise.race([companyP, new Promise((r) => setTimeout(() => r(null), 1500))]);
+  if (early) applyCompany(early);
+  else companyP.then((c) => { applyCompany(c); if (state.route.view === "events" && c.configured) renderEvents($("#view")); });
   window.addEventListener("hashchange", route);
   route();
 })();
