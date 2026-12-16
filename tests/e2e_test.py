@@ -490,8 +490,8 @@ async def main() -> None:
         check("data persists after reload", await page.locator("tr.click").count() == 6)
 
         # ---------------------------------------------------------------- security headers
-        resp = await page.goto(URL + "/")
-        h = await resp.all_headers()
+        h = (await page.request.get(URL + "/")).headers
+        await page.goto(URL + "/")
         check("security headers present", all(k in h for k in ["content-security-policy", "x-content-type-options", "x-frame-options", "referrer-policy"]))
         await page.wait_for_selector("tr.click")
         for priv in ["/.env.local", "/tools/dev-server.mjs", "/tests/e2e_test.py", "/README.md"]:

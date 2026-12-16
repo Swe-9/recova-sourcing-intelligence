@@ -11,7 +11,7 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const state = {
   route: { view: "events" }, projects: [], project: null, documents: [], analysis: null, messages: [], report: null,
   service: loadSettings(), company: { configured: false }, priceMode: "rate", techFilter: "all", statusFilter: "",
-  evQuery: "", evSort: { key: "", dir: 1 },
+  evQuery: "", evSort: { key: "", dir: 1 }, renderSeq: 0,
   disc: { severity: new Set(["high", "medium", "low"]), vendor: "", category: "", q: "" },
 };
 const ACCEPT = ".pdf,.xlsx,.xlsm,.xls,.csv,.tsv,.docx,.txt,.md";
@@ -258,10 +258,12 @@ function parseRoute() {
 const go = (hash) => { if (location.hash === hash) route(); else location.hash = hash; };
 
 async function route() {
+  const seq = ++state.renderSeq;
   state.route = parseRoute();
   const r = state.route;
   if (r.view === "event" && (!state.project || state.project.id !== r.id)) {
     const ok = await loadEvent(r.id);
+    if (seq !== state.renderSeq) return;
     if (!ok) { toast("Sourcing event not found", "error"); return go("#/events"); }
   }
   renderShell();
@@ -868,10 +870,15 @@ async function renderReport(el) {
   withBtn("#r-xlsx", () => exportXlsx(state.report));
   withBtn("#r-json", async () => exportJson(state.report));
   $("#r-print").onclick = () => window.print();
-  const cfg = serviceConfig();
-  try { if (!state.report) state.report = await buildReport(state.analysis, state.documents, cfg, assistantOn(cfg)); } catch (e) { $("#report-doc").innerHTML = `<div class="callout">${esc(e.message)}</div>`; return; }
+  const cfg = serviceConfig(), seq = state.renderSeq, analysis = state.analysis;
+  if (!state.report) {
+    let built;
+    try { built = await buildReport(analysis, state.documents, cfg, assistantOn(cfg)); } catch (e) { if (seq === state.renderSeq && $("#report-doc")) $("#report-doc").innerHTML = `<div class="callout">${esc(e.message)}</div>`; return; }
+    if (analysis !== state.analysis) return; // the event changed while the report was being prepared
+    state.report = built;
+  }
   const r = state.report, ccy = r.currency, k = r.kpis, doc = $("#report-doc");
-  if (!doc) return;
+  if (!doc || seq !== state.renderSeq) return;
   if (!r.vendor_summary.length) { doc.innerHTML = '<div class="empty"><b>No bids to report</b>The report is available once quotations are uploaded.</div>'; return; }
   const tbl = (head, rows, num = []) => `<div class="table-wrap"><table class="data"><thead><tr>${head.map((h, i) => `<th class="${num.includes(i) ? "num" : ""}">${esc(h)}</th>`).join("")}</tr></thead>
     <tbody>${rows.map((row) => `<tr>${row.map((c, i) => `<td class="${num.includes(i) ? "num" : ""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
@@ -1007,7 +1014,7 @@ async function renderIntegrations(el) {
       <li>With a personal key, requests go directly from this browser to the provider.</li>
       <li>When the assistant is off, every feature still works with standard analysis.</li></ul>`)}
     </div></div>`;
-  const company = state.company = await companyAccountStatus();
+  const seq = state.renderSeq;
   const P = $("#svc-provider");
   P.value = cur.provider; $("#svc-url").value = cur.base_url; $("#svc-model").value = cur.model; $("#svc-key").value = cur.api_key;
   $("#svc-code").value = cur.access_code || ""; $("#svc-extract").value = cur.doc_reading;
@@ -1017,15 +1024,16 @@ async function renderIntegrations(el) {
     $("#svc-fields").classList.toggle("hidden", pv === "off");
     $("#svc-test").classList.toggle("hidden", pv === "off");
     $("#svc-key-wrap").classList.toggle("hidden", pv !== "openai" && pv !== "gemini");
-    $("#svc-code-wrap").classList.toggle("hidden", pv !== "company" || !company.access_code_required);
+    $("#svc-code-wrap").classList.toggle("hidden", pv !== "company" || !state.company.access_code_required);
     $("#svc-url-wrap").classList.toggle("hidden", pv === "company" || pv === "gemini");
     $("#svc-model-wrap").classList.toggle("hidden", pv === "company");
     $("#svc-url").placeholder = pv === "ollama" ? "http://localhost:11434" : "https://api.openai.com/v1";
     $("#svc-model").placeholder = pv === "gemini" ? DEFAULT_GEMINI_MODEL : pv === "openai" ? "gpt-4o-mini" : "";
-    $("#svc-provider-hint").textContent = pv === "company" && !company.configured ? "The company account is not set up on this deployment." : "";
+    $("#svc-provider-hint").textContent = pv === "company" && !state.company.configured ? "The company account is not set up on this deployment." : "";
     $("#svc-test-result").innerHTML = "";
   };
   P.onchange = sync; sync();
+  companyAccountStatus().then((c) => { if (seq !== state.renderSeq || !document.contains(P)) return; state.company = c; sync(); });
   const form = () => ({ provider: P.value, base_url: $("#svc-url").value.trim(), model: $("#svc-model").value.trim(), api_key: $("#svc-key").value.trim(),
     access_code: $("#svc-code").value.trim(), doc_reading: $("#svc-extract").value, temperature: ASSISTANT_DEFAULTS.temperature });
   const pending = (btn, label) => { const h = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spinner dark"></span>${label}`; return () => { btn.disabled = false; btn.innerHTML = h; }; };
@@ -1050,10 +1058,8 @@ async function renderIntegrations(el) {
   };
 }
 
-async function renderDataSettings(el) {
-  let usage = "";
-  try { if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); usage = `${(e.usage / 1048576).toFixed(1)} MB`; } } catch (_) { /* not supported */ }
-  const docs = (await Promise.all(state.projects.map((p) => store.listDocuments(p.id)))).reduce((n, d) => n + d.length, 0);
+function renderDataSettings(el) {
+  const seq = state.renderSeq;
   el.innerHTML = `<div class="page">${crumbs("Administration", "Data &amp; backup")}
     <div class="page-head"><div><h1>Data &amp; backup</h1><div class="desc">Events and documents are stored in this browser on this device</div></div></div>
     <div class="grid g2" style="max-width:1100px">
@@ -1061,9 +1067,16 @@ async function renderDataSettings(el) {
         <button class="btn btn-primary" id="bk">${icon("download", "sm")}Download backup</button>`)}
       ${panel("Restore", `<p class="small muted" style="margin:0 0 14px">Import events from a backup file. Events with the same ID are replaced.</p>
         <button class="btn btn-secondary" id="rs-btn">${icon("upload", "sm")}Choose backup file</button><input type="file" id="rs" accept=".json,application/json" hidden />`)}
-      ${panel("Storage", `<dl class="kv"><dt>Events</dt><dd>${state.projects.length}</dd><dt>Documents</dt><dd>${docs}</dd><dt>Space used</dt><dd>${esc(usage || "—")}</dd></dl>`)}
+      ${panel("Storage", `<dl class="kv"><dt>Events</dt><dd>${state.projects.length}</dd><dt>Documents</dt><dd id="st-docs">—</dd><dt>Space used</dt><dd id="st-used">—</dd></dl>`)}
       ${panel("Reset", `<p class="small muted" style="margin:0 0 14px">Reload the standard workspace, or remove all events and documents from this browser.</p>
         <div class="row"><button class="btn btn-secondary" id="reset-ws">${icon("refresh", "sm")}Restore standard workspace</button><button class="btn btn-danger" id="clr">${icon("trash", "sm")}Clear all data</button></div>`)}</div></div>`;
+  (async () => {
+    const docs = (await Promise.all(state.projects.map((p) => store.listDocuments(p.id)))).reduce((n, d) => n + d.length, 0);
+    let used = "—";
+    try { if (navigator.storage && navigator.storage.estimate) used = `${((await navigator.storage.estimate()).usage / 1048576).toFixed(1)} MB`; } catch (_) { /* not supported */ }
+    if (seq !== state.renderSeq || !$("#st-docs")) return;
+    $("#st-docs").textContent = docs; $("#st-used").textContent = used;
+  })();
   $("#bk").onclick = async () => {
     const ok = await attempt(async () => downloadBlob(new Blob([JSON.stringify(await store.exportBackup(), null, 1)], { type: "application/json" }),
       `${BRAND.wordmark.toLowerCase()}-sourcing-backup-${new Date().toISOString().slice(0, 10)}.json`), "Backup downloaded");

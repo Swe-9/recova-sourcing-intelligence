@@ -43,9 +43,11 @@ async function geminiChat(s, messages, { json, maxTokens }) {
   const body = { contents, generationConfig: { temperature: s.temperature ?? 0.1, maxOutputTokens: Math.max(2048, maxTokens * 3), ...(json ? { responseMimeType: "application/json" } : {}) },
     ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}) };
   // Try the chosen model, then faster/alternative models when the service is busy or slow.
-  const models = [s.model || DEFAULT_GEMINI_MODEL, ...GEMINI_FALLBACKS].filter((m, i, a) => a.indexOf(m) === i);
+  const first = s.model || DEFAULT_GEMINI_MODEL;
+  const models = [first, ...GEMINI_FALLBACKS.filter((m) => m !== first), first];
   let lastError;
   for (const [i, model] of models.entries()) {
+    if (i > 0) await new Promise((r) => setTimeout(r, 600 * i));
     try {
       const r = await fetch(`${GEMINI_BASE}/models/${encodeURIComponent(model)}:generateContent`, {
         method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": s.api_key }, body: JSON.stringify(body),

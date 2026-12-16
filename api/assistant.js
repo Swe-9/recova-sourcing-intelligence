@@ -84,10 +84,12 @@ async function callGemini(cfg, model, messages, { json, temperature, maxTokens }
     generationConfig: { temperature, maxOutputTokens: Math.max(2048, maxTokens * 3), ...(json ? { responseMimeType: "application/json" } : {}) },
     ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
   };
-  const models = [model, ...cfg.fallbacks.filter((m) => m !== model)];
+  // Busy models usually recover within seconds: try the fallbacks, then the first model once more.
+  const models = [model, ...cfg.fallbacks.filter((m) => m !== model), model];
   const started = Date.now();
   let lastError;
   for (let i = 0; i < models.length; i++) {
+    if (i > 0) await new Promise((r) => setTimeout(r, 600 * i));
     const remaining = TIME_BUDGET_MS - (Date.now() - started);
     if (remaining < 4000) break;
     const timeout = i === models.length - 1 ? remaining : Math.min(remaining, i === 0 ? 30000 : 20000);
