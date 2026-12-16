@@ -42,7 +42,7 @@ Recova Sourcing Intelligence compares the bids like for like, checks every line 
 
 ## Try it in 30 seconds
 
-Open **[recova-sourcing-intelligence.vercel.app](https://recova-sourcing-intelligence.vercel.app)**. No sign-up is needed: the first visit opens the standard workspace: six sourcing events and 27 bid documents for a lithium-ion battery recycler with plants in Hosur and Chakan.
+Open **[recova-sourcing-intelligence.vercel.app](https://recova-sourcing-intelligence.vercel.app)**. No sign-up is needed. The first visit opens the standard workspace: six sourcing events and 27 bid documents for a lithium-ion battery recycler with plants in Hosur and Chakan.
 
 Then try:
 
