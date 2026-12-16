@@ -69,6 +69,7 @@ sequenceDiagram
 | `assets/js/engine.js` | Matching, commercial normalisation and loadings, scoring, qualification, discrepancies, savings, plain-language findings |
 | `assets/js/assistant.js` | Provider clients, document retrieval, Q&A, executive summary, assisted document reading |
 | `assets/js/report.js` | Report model; PDF (jsPDF + AutoTable), Excel (SheetJS) and JSON export |
+| `assets/js/tour.js` | Product tour: opens each page, highlights a part of it and explains it in a bubble; arrow keys, Esc and focus handling |
 | `assets/js/charts.js`, `visuals.js` | SVG charts (donut, timeline, bubble, radar, waterfall, stacked bars) with tooltips and keyboard access |
 | `assets/js/store.js` | IndexedDB storage, document pipeline, backup and restore, standard workspace import |
 | `api/assistant.js` | Company assistant account: Gemini (or any OpenAI-compatible provider), access code, origin check, rate limit, size limit, model fallback |
@@ -150,7 +151,7 @@ Environment variables: `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODELS
 
 ## Quality checks
 
-- `tests/e2e_test.py`: 142 browser checks across every page, button, chart, upload, export and download, the access code, keyboard use, security headers, a mobile layout and an axe-core accessibility scan.
+- `tests/e2e_test.py`: 146 browser checks across every page, button, chart, upload, export and download, the product tour, the access code, keyboard use, security headers, a mobile layout and an axe-core accessibility scan.
 - `tests/assistant_test.py`: company account and personal-key flows against the live provider.
 - `tests/fallback_test.py`: a server with a failing company key; checks the explanation, the own-key prompt and answers with the personal key.
 - `tests/date_shift_test.py`: the standard workspace opened with the clock months ahead.

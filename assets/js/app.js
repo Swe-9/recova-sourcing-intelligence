@@ -6,6 +6,7 @@ import { buildReport, downloadBlob, exportJson, exportPdfFile, exportXlsx } from
 import { BRAND, CATEGORIES, EVENT_STATUSES, WORKSPACE_URL } from "./config.js";
 import { fetchRetry, shortMoney } from "./utils.js";
 import { countUp, initTooltips, onActivate } from "./charts.js";
+import { createTour } from "./tour.js";
 import { bidCalendar, complianceDonut, costWaterfall, CRITERIA, discrepancyBars, priceTechScatter, savingsWaterfall, scoreRadar, statusDonut, whatIf } from "./visuals.js";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -47,6 +48,7 @@ const ICONS = {
   msg: '<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
   alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
 };
 const icon = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
@@ -188,8 +190,9 @@ function stackedBars(rows, segs, { valueFmt = (v) => money(v), totalLabel } = {}
     <div class="hbar-total">${esc(totalLabel ? totalLabel(r) : valueFmt(r.total ?? sums[i]))}</div></div>`).join("");
   return `<div class="hbars">${body}</div><div class="chart-legend">${segs.map((g) => `<span><i style="background:${g.color}"></i>${esc(g.label)}</span>`).join("")}</div>`;
 }
+const slug = (t) => String(t).toLowerCase().replace(/<[^>]+>/g, "").replace(/&[a-z]+;/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const panel = (title, body, { sub = "", actions = "", flush = false, cls = "", id = "" } = {}) =>
-  `<section class="panel ${cls}" ${id ? `id="${id}"` : ""}><div class="panel-head"><h2>${title}${sub ? `<span class="sub">${sub}</span>` : ""}</h2>${actions ? `<div class="row">${actions}</div>` : ""}</div><div class="panel-body ${flush ? "flush" : ""}">${body}</div></section>`;
+  `<section class="panel ${cls}" id="${id || `p-${slug(title)}`}"><div class="panel-head"><h2>${title}${sub ? `<span class="sub">${sub}</span>` : ""}</h2>${actions ? `<div class="row">${actions}</div>` : ""}</div><div class="panel-body ${flush ? "flush" : ""}">${body}</div></section>`;
 const note = (text) => `<div class="table-note">${text}</div>`;
 
 // ------------------------------------------------------------------------------------------------
@@ -289,6 +292,7 @@ function parseRoute() {
   if (parts[0] === "event" && parts[1]) return { view: "event", id: parts[1], tab: TABS.some(([k]) => k === parts[2]) ? parts[2] : "summary" };
   if (parts[0] === "admin" && ["integrations", "data"].includes(parts[1] || "integrations")) return { view: parts[1] === "data" ? "data" : "integrations" };
   if (!parts.length || parts[0] === "events") return { view: "events" };
+  if (parts[0] === "tour") return { view: "tour" };
   return { view: "notfound" };
 }
 const go = (hash) => { if (location.hash === hash) route(); else location.hash = hash; };
@@ -296,6 +300,7 @@ const go = (hash) => { if (location.hash === hash) route(); else location.hash =
 async function route() {
   const seq = ++state.renderSeq;
   state.route = parseRoute();
+  if (state.route.view === "tour") { history.replaceState(null, "", "#/events"); state.route = { view: "events" }; setTimeout(() => startTour(), 0); }
   const r = state.route;
   if (r.view === "event" && (!state.project || state.project.id !== r.id)) {
     const ok = await loadEvent(r.id);
@@ -309,6 +314,7 @@ async function route() {
   else if (r.view === "data") renderDataSettings(view);
   else if (r.view === "notfound") renderNotFound(view);
   else renderEvent(view);
+  view.dataset.route = location.hash || "#/events";
   window.scrollTo(0, 0);
 }
 
@@ -316,7 +322,9 @@ function renderShell() {
   const r = state.route;
   const item = (href, label, active, extra = "") => `<a class="nav-item ${active ? "active" : ""}" href="${href}" ${active ? 'aria-current="page"' : ""}>${label}${extra}</a>`;
   $("#nav").innerHTML = item("#/events", "Sourcing events", r.view === "events" || r.view === "event", `<span class="count">${state.projects.length || ""}</span>`)
-    + item("#/admin/integrations", "Integrations", r.view === "integrations") + item("#/admin/data", "Data &amp; backup", r.view === "data");
+    + item("#/admin/integrations", "Integrations", r.view === "integrations") + item("#/admin/data", "Data &amp; backup", r.view === "data")
+    + `<button type="button" class="nav-item nav-tour" id="tour-start">${icon("play", "sm")}Product tour</button>`;
+  $("#tour-start").onclick = () => startTour();
   document.title = `${r.view === "event" && state.project ? `${state.project.code || state.project.name} · ` : ""}${BRAND.product} · ${BRAND.company}`;
 }
 
@@ -434,7 +442,7 @@ function renderEvents(el) {
   el.innerHTML = `<div class="page">
     <div class="page-head"><div><h1>Sourcing events</h1><div class="desc">Bid evaluations across ${esc(BRAND.company)} sites</div></div>
       <div class="actions"><button class="btn btn-primary" id="ev-new">${icon("plus", "sm")}New sourcing event</button></div></div>
-    <div class="grid g4" style="margin-bottom:16px">
+    <div class="grid g4" id="ev-kpis" style="margin-bottom:16px">
       <div class="kpi"><span class="k-label">Active events</span><span class="k-value" data-count="${active.length}">${active.length}</span><span class="k-sub">${P.length} this year</span></div>
       <div class="kpi"><span class="k-label">Value under evaluation</span><span class="k-value" data-count="${sum(active, "recommended_cost")}" data-format="money">${shortMoney(sum(active, "recommended_cost"))}</span><span class="k-sub">recommended bids, ex-GST</span></div>
       <div class="kpi"><span class="k-label">Savings identified</span><span class="k-value pos" data-count="${sum(active, "savings")}" data-format="money">${shortMoney(sum(active, "savings"))}</span><span class="k-sub">negotiation and terms</span></div>
@@ -443,7 +451,7 @@ function renderEvents(el) {
     ${P.length ? `<div class="grid g-1-2" style="margin-bottom:16px">
       ${panel("Value by status", statusDonut(P, state.statusFilter), { sub: "select a status to filter", id: "status-chart" })}
       ${panel("Bid calendar", bidCalendar(P, TODAY), { sub: "opened to bids due · select an event to open it", id: "calendar" })}</div>` : ""}
-    <section class="panel"><div class="panel-head"><h2>Events<span class="sub" id="ev-count"></span></h2></div>
+    <section class="panel" id="ev-panel"><div class="panel-head"><h2>Events<span class="sub" id="ev-count"></span></h2></div>
       ${P.length ? `<div class="toolbar"><div class="pipeline" role="group" aria-label="Filter by status">${[["", "All", P.length], ...EVENT_STATUSES.filter((s) => counts[s] || s !== "Closed").map((s) => [s, s, counts[s]])]
         .map(([v, l, n]) => `<button class="pipe ${state.statusFilter === v ? "active" : ""}" data-status="${esc(v)}" aria-pressed="${state.statusFilter === v}"><span>${esc(l)}</span><b>${n}</b></button>`).join("")}</div>
         <span class="spacer"></span><div class="search">${icon("search")}<input type="search" id="ev-q" placeholder="Search events, sites, owners, bidders" aria-label="Search events" value="${esc(state.evQuery)}" /></div></div>` : ""}
@@ -555,7 +563,7 @@ function renderSummary(el) {
   const conditions = rec ? a.discrepancies.filter((x) => String(x.vendor_id) === String(rec.id) && x.severity !== "low").slice(0, 5) : [];
   const variance = s.estimate_total && s.recommended_cost ? (s.recommended_cost / s.estimate_total - 1) * 100 : null;
   el.innerHTML = `<div class="stack">
-    <div class="grid g5">
+    <div class="grid g5" id="sum-kpis">
       <div class="kpi lead"><span class="k-label">Recommended</span><span class="k-value name" title="${esc(s.recommended_vendor || "")}">${esc(s.recommended_vendor || "—")}</span>
         <span class="k-sub">${rec ? `Score ${fmt(rec.scores.overall)} / 100` : "—"}</span></div>
       <div class="kpi"><span class="k-label">Evaluated cost</span><span class="k-value">${shortMoney(s.recommended_cost, ccy)}</span><span class="k-sub">${money(s.recommended_cost, ccy)}</span></div>
@@ -564,7 +572,7 @@ function renderSummary(el) {
       <div class="kpi"><span class="k-label">Vs budget</span><span class="k-value ${variance === null ? "" : variance > 0 ? "neg" : "pos"}">${variance === null ? "—" : `${variance > 0 ? "+" : ""}${variance.toFixed(1)}%`}</span>
         <span class="k-sub">${s.estimate_total ? `Budget ${shortMoney(s.estimate_total, ccy)}` : "No budget"}</span></div>
     </div>
-    <div class="grid g-2-1">
+    <div class="grid g-2-1" id="sum-rec">
       ${panel("Recommendation", rec ? `<p style="margin:0">${esc(s.recommendation_basis)}</p>
         ${conditions.length ? `<div class="label-sm">To close before award</div><ul class="conditions">${conditions.map((x) => `<li>${badge(x.severity, x.severity === "high" ? "High" : "Medium")}<span>${esc(x.message)}</span></li>`).join("")}</ul>
           <p class="small" style="margin:10px 0 0">${tabLink("discrepancies", `All ${d.high + d.medium + d.low} discrepancies`)}</p>` : '<div class="callout ok" style="margin-top:12px">No open points with the recommended bidder.</div>'}`
@@ -660,7 +668,7 @@ function renderDocuments(el) {
   const docs = state.documents, assistantActive = assistantOn(serviceConfig()), s = state.analysis.summary;
   const check = (on, title, text) => `<div><span class="tick ${on ? "on" : "off"}">${icon(on ? "check" : "minus", "sm")}</span><div><b>${title}</b><span>${text}</span></div></div>`;
   el.innerHTML = `<div class="stack">
-    <section class="panel"><div class="checklist">
+    <section class="panel" id="doc-checklist"><div class="checklist">
       ${check(s.boq_documents > 0, "Bill of quantities", s.boq_documents ? `${s.reference_items} lines` : "Not uploaded")}
       ${check(s.specifications > 0, "Technical specification", s.specifications ? `${s.spec_parameters} parameters` : "Not uploaded")}
       ${check(s.quotations >= 2, "Quotations", s.quotations ? `${s.quotations} received` : "None received")}
@@ -876,7 +884,7 @@ function renderTechnical(el) {
     if (f === "critical") return p.critical;
     return true;
   });
-  el.innerHTML = `<div class="stack"><div class="grid g${Math.max(1, Math.min(3, V.length))}">${V.map((v) => { const t = v.technical; return `
+  el.innerHTML = `<div class="stack"><div class="grid g${Math.max(1, Math.min(3, V.length))}" id="tech-cards">${V.map((v) => { const t = v.technical; return `
       <section class="panel tech-card"><div class="panel-head"><h2 title="${esc(v.name)}">${esc(v.name)}</h2>${t.critical_deviations ? badge("high", plural(t.critical_deviations, "critical deviation")) : badge("yes", "No critical deviations")}</div>
         <div class="panel-body">${complianceDonut(v)}</div></section>`; }).join("")}</div>
     ${panel("Compliance", `<div class="table-wrap"><table class="data"><thead><tr><th>Parameter</th><th>Requirement</th>${V.map((v) => `<th>${esc(v.name)}</th>`).join("")}</tr></thead><tbody>
@@ -900,7 +908,7 @@ function renderDiscrepancies(el) {
   el.innerHTML = `${all.length ? `<div class="grid g2" style="margin-bottom:16px">
       ${panel("By category", discrepancyBars(all, "category", F.category), { sub: "select to filter", id: "by-cat" })}
       ${panel("By bidder", discrepancyBars(all, "vendor", F.vendor), { sub: "select to filter", id: "by-vendor" })}</div>` : ""}
-    <section class="panel"><div class="panel-head"><h2>Discrepancies<span class="sub">${list.length} of ${all.length}</span></h2><button class="btn btn-secondary btn-sm" id="csv">${icon("download", "sm")}CSV</button></div>
+    <section class="panel" id="disc-list"><div class="panel-head"><h2>Discrepancies<span class="sub">${list.length} of ${all.length}</span></h2><button class="btn btn-secondary btn-sm" id="csv">${icon("download", "sm")}CSV</button></div>
     <div class="filters">${["high", "medium", "low"].map((s) => `<label class="chk"><input type="checkbox" data-sev="${s}" ${F.severity.has(s) ? "checked" : ""}/>${s[0].toUpperCase() + s.slice(1)} ${cnt(s)}</label>`).join("")}
       <select id="f-vendor" aria-label="Bidder"><option value="">All bidders</option>${vendors.map((v) => `<option ${F.vendor === v ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>
       <select id="f-cat" aria-label="Category"><option value="">All categories</option>${cats.map((c) => `<option ${F.category === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>
@@ -997,7 +1005,7 @@ function renderAsk(el) {
 
 // ---- Report -------------------------------------------------------------------------------------
 async function renderReport(el) {
-  el.innerHTML = `<div class="stack"><section class="panel no-print"><div class="panel-head"><h2>Evaluation report</h2><div class="row">
+  el.innerHTML = `<div class="stack"><section class="panel no-print" id="report-actions"><div class="panel-head"><h2>Evaluation report</h2><div class="row">
       <button class="btn btn-primary btn-sm" id="r-pdf">${icon("download", "sm")}PDF</button><button class="btn btn-secondary btn-sm" id="r-xlsx">${icon("download", "sm")}Excel</button>
       <button class="btn btn-secondary btn-sm" id="r-json">${icon("download", "sm")}JSON</button><button class="btn btn-secondary btn-sm" id="r-print">${icon("print", "sm")}Print</button></div></div></section>
     <section class="panel report-doc" id="report-doc"><div class="empty"><div class="spinner dark" style="margin:0 auto 10px"></div>Preparing report</div></section></div>`;
@@ -1134,7 +1142,7 @@ async function renderIntegrations(el) {
   el.innerHTML = `<div class="page">${crumbs("Administration", "Integrations")}
     <div class="page-head"><div><h1>Integrations</h1><div class="desc">The assistant answers questions, reads unstructured documents and drafts report summaries</div></div></div>
     <div class="grid g-2-1" style="align-items:start">
-    <section class="panel"><div class="panel-head"><h2>Assistant service</h2><span id="conn-state"></span></div><div class="panel-body stack" style="gap:14px">
+    <section class="panel" id="svc-panel"><div class="panel-head"><h2>Assistant service</h2><span id="conn-state"></span></div><div class="panel-body stack" style="gap:14px">
       <label class="field">Provider<select id="svc-provider"><option value="off">Off (standard analysis only)</option><option value="company">Company account</option>
         <option value="gemini">Google Gemini, personal key</option><option value="openai">OpenAI or compatible endpoint</option><option value="ollama">Local server (Ollama)</option></select><span class="hint" id="svc-provider-hint"></span></label>
       <div id="svc-fields" class="stack" style="gap:14px">
@@ -1199,7 +1207,7 @@ function renderDataSettings(el) {
   const seq = state.renderSeq;
   el.innerHTML = `<div class="page">${crumbs("Administration", "Data &amp; backup")}
     <div class="page-head"><div><h1>Data &amp; backup</h1><div class="desc">Events and documents are stored in this browser on this device</div></div></div>
-    <div class="grid g2" style="max-width:1100px">
+    <div class="grid g2" id="data-grid" style="max-width:1100px">
       ${panel("Back up", `<p class="small muted" style="margin:0 0 14px">Download every event with its extracted data, evaluation settings and questions. Original files are not included.</p>
         <button class="btn btn-primary" id="bk">${icon("download", "sm")}Download backup</button>`)}
       ${panel("Restore", `<p class="small muted" style="margin:0 0 14px">Import events from a backup file. Events with the same ID are replaced.</p>
@@ -1268,6 +1276,70 @@ function newEventModal() {
 }
 
 // ------------------------------------------------------------------------------------------------
+// Product tour
+// ------------------------------------------------------------------------------------------------
+const TOUR_SEEN = "recova.tourSeen";
+
+/** Steps through every page. Event steps use RFQ-2026-014 when present, otherwise the first event with bids. */
+function tourSteps() {
+  const P = state.projects, withBids = P.filter((p) => (p.summary_cache || {}).quotations > 0);
+  const ev = (P.find((p) => p.id === "evt-2026-014" && (p.summary_cache || {}).quotations) || withBids[0] || {}).id;
+  const at = (tab) => `#/event/${encodeURIComponent(ev)}/${tab}`;
+  const evName = ev ? (P.find((p) => p.id === ev) || {}).code || "this event" : "";
+  const steps = [
+    { route: "#/events", section: "Welcome", title: `Welcome to ${BRAND.product}`, text: "This tour visits every part of the application in about two minutes. Use the → and ← keys or the buttons below, and press Esc to leave at any time." },
+    { route: "#/events", target: "#ev-kpis", section: "Sourcing events", title: "The portfolio at a glance", text: "Active events, the value of the recommended bids, savings found so far and open high-severity issues across every site." },
+    { route: "#/events", target: "#status-chart", section: "Sourcing events", title: "Value by status", text: "Each slice is the value of the events in one status. Select a slice to filter the events table to that status." },
+    { route: "#/events", target: "#calendar", section: "Sourcing events", title: "Bid calendar", text: "When each RFQ opened and when its bids are due, with a line for today. Select an event to open it." },
+    { route: "#/events", target: "#ev-panel", section: "Sourcing events", title: "Events register", text: "Every RFQ with its site, owner, bid due date, recommended bidder, value and open issues. Filter by status, search, or sort any column." },
+    { route: "#/events", target: "#p-needs-attention", section: "Sourcing events", title: "Needs attention", text: "Offers about to expire, high-severity issues and recommendations waiting for approval, each one link away." },
+    { route: "#/events", target: "#p-assistant", section: "Sourcing events", title: "The assistant", text: "Google Gemini answers questions, reads documents that are not in a clean table and writes report summaries. If the company account is busy, switch to your own free key here." },
+  ];
+  if (ev) steps.push(
+    { route: at("summary"), target: ".page-head", section: "Inside an event", title: `Inside ${evName}`, text: "Each sourcing event holds its BOQ, specification and quotations. The tabs below take you through the evaluation, from the summary to the report." },
+    { route: at("summary"), target: "#sum-kpis", section: "Summary", title: "The answer first", text: "The recommended bidder, its evaluated cost, the lowest bid, savings identified and the variance against budget." },
+    { route: at("summary"), target: "#sum-rec", section: "Summary", title: "Recommendation and conditions", text: "Why this bidder is recommended, and the points to close with them in writing before award." },
+    { route: at("summary"), target: "#p-bid-ranking", section: "Summary", title: "Bid ranking", text: "Quoted and evaluated cost, scope covered, technical compliance and the overall score for every bidder, with qualification status." },
+    { route: at("summary"), target: "#scatter", section: "Summary", title: "Price against technical", text: "Each bubble is a bidder: further left is cheaper, higher is more compliant and bigger covers more scope. Below the dashed line fails the pass mark. Select a bubble to see its cost build-up." },
+    { route: at("summary"), target: "#radar", section: "Summary", title: "Score profile", text: "How each bidder scores on price, technical, delivery, warranty and payment. Select a name to hide or show it." },
+    { route: at("summary"), target: "#whatif", section: "Summary", title: "What if the weights change?", text: "Drag a slider to re-weight the criteria and watch the ranking re-order live. Save the result as this event's weights." },
+    { route: at("documents"), target: "#doc-checklist", section: "Documents", title: "What has been received", text: "The bill of quantities, the technical specification and the quotations, with how much was read from each." },
+    { route: at("documents"), target: "#dropzone", section: "Documents", title: "Upload documents", text: "Drop PDF, Excel, Word or CSV files. Each is read in the browser and sorted into BOQ, specification or quotation, with the bidder identified." },
+    { route: at("documents"), target: "#p-documents", section: "Documents", title: "Check and correct", text: "Open a document to review or correct its line items, terms and parameters, read it again, or read it with the assistant." },
+    { route: at("commercial"), target: "#costwf", section: "Commercial", title: "Cost build-up", text: "From price at BOQ quantities to evaluated cost: freight, missing scope, payment terms and late delivery. Switch bidders with the buttons." },
+    { route: at("commercial"), target: "#p-line-items", section: "Commercial", title: "Line by line", text: "Every BOQ line with each bidder's rate, the lowest highlighted and the spread between bids. Switch between rates and amounts." },
+    { route: at("technical"), target: "#tech-cards", section: "Technical", title: "Compliance at a glance", text: "How much of the specification each bidder meets, and any critical deviations that rule them out." },
+    { route: at("technical"), target: "#p-compliance", section: "Technical", title: "Requirement against offer", text: "Every parameter against what each bidder offered, with units converted before comparing. Filter to issues or critical items." },
+    { route: at("discrepancies"), target: "#by-cat", section: "Discrepancies", title: "Where the problems are", text: "Findings grouped by category and by bidder. Select a bar to filter the list below." },
+    { route: at("discrepancies"), target: "#disc-list", section: "Discrepancies", title: "Every finding", text: "Arithmetic and total errors, missing scope, unusual rates, expiring offers and deviations, each with its severity and cost impact. Export to CSV." },
+    { route: at("savings"), target: "#p-from-bid-to-negotiation-target", section: "Savings", title: "From bid to negotiation target", text: "Each negotiable saving takes the recommended bid down towards a target price for negotiation." },
+    { route: at("ask"), target: ".chat", section: "Ask", title: "Ask in plain language", text: "Ask about bids, terms, deviations or a single line item. Answers draw on the evaluation and the documents, with sources listed." },
+    { route: at("report"), target: "#report-actions", section: "Report", title: "Evaluation report", text: "A branded report with document control for the capex committee. Download it as PDF, Excel or JSON, or print it." },
+    { route: at("criteria"), target: "#p-scoring-weights", section: "Settings", title: "Evaluation rules", text: "Scoring weights, pass marks, loadings and exchange rates for this event. Saving re-runs the evaluation." },
+  );
+  steps.push(
+    { route: "#/admin/integrations", target: "#svc-panel", section: "Administration", title: "Integrations", text: "Choose the assistant: the company account, your own Gemini or OpenAI key, a compatible endpoint or a local server." },
+    { route: "#/admin/data", target: "#data-grid", section: "Administration", title: "Data and backup", text: "Everything is stored in this browser. Download a backup, restore it on another device, or reload the standard workspace." },
+    { route: "#/events", section: "Done", title: "You are ready", text: "Open any event to explore, or create a new one and upload your own documents. You can take this tour again from Product tour in the menu." },
+  );
+  return steps;
+}
+
+let tour = null;
+function startTour() {
+  if (tour && tour.active) return;
+  $(".upload-tray")?.remove();
+  $$(".modal-backdrop").forEach((m) => m.remove());
+  tour = createTour({
+    steps: tourSteps(),
+    navigate: (hash) => { if (location.hash !== hash) location.hash = hash; },
+    isRendered: (hash) => $("#view").dataset.route === hash,
+    onEnd: () => localStorage.setItem(TOUR_SEEN, "1"),
+  });
+  tour.start();
+}
+
+// ------------------------------------------------------------------------------------------------
 // Boot
 // ------------------------------------------------------------------------------------------------
 (async function boot() {
@@ -1292,4 +1364,7 @@ function newEventModal() {
   else companyP.then((c) => { applyCompany(c); if (state.route.view === "events" && c.configured) renderEvents($("#view")); });
   window.addEventListener("hashchange", route);
   route();
+  if (!localStorage.getItem(TOUR_SEEN) && !location.hash.startsWith("#/tour")) {
+    setTimeout(() => { if (!(tour && tour.active)) toast("New here? Take a two-minute tour of every page.", "", { label: "Start the tour", onClick: startTour }); }, 1200);
+  }
 })();

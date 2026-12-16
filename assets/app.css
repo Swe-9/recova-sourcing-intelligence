@@ -489,6 +489,31 @@ details summary { cursor: pointer; color: var(--brand-600); font-weight: 500; fo
 .report-doc .kpi.lead { background: var(--surface); border-color: var(--line); color: var(--text); box-shadow: inset 3px 0 0 var(--brand-600); }
 .report-doc .kpi.lead .k-label, .report-doc .kpi.lead .k-sub { color: var(--muted); }
 
+/* ---------- Product tour ---------- */
+.nav-tour { border: 0; background: none; font: inherit; font-weight: 500; font-size: 13.5px; cursor: pointer; margin-left: auto; color: var(--brand-700); }
+.nav-tour:hover { color: var(--brand-800); }
+.tour-catch { position: fixed; inset: 0; z-index: 80; }
+.tour-spot { position: fixed; z-index: 81; border-radius: 10px; pointer-events: none; box-shadow: 0 0 0 9999px rgba(7, 47, 58, .55), 0 0 0 3px var(--amber);
+  transition: left .28s ease, top .28s ease, width .28s ease, height .28s ease; }
+.tour-spot.none { left: 50% !important; top: 40% !important; width: 0 !important; height: 0 !important; box-shadow: 0 0 0 9999px rgba(7, 47, 58, .55); }
+.tour-bubble { position: fixed; z-index: 82; width: min(380px, calc(100vw - 24px)); background: #fff; border-radius: 12px; box-shadow: var(--shadow-lg); padding: 14px 18px 12px;
+  transition: left .28s ease, top .28s ease, opacity .15s; }
+.tour-bubble.moving { opacity: 0; }
+.tour-bubble h3 { margin: 6px 0 6px; font-size: 16.5px; font-weight: 600; }
+.tour-bubble p { margin: 0 0 14px; color: var(--text-2); font-size: 13.5px; line-height: 1.55; }
+.tour-progress { height: 3px; background: var(--line-2); border-radius: 2px; overflow: hidden; margin-bottom: 10px; }
+.tour-progress span { display: block; height: 100%; background: var(--brand-600); transition: width .28s ease; }
+.tour-step { display: flex; justify-content: space-between; gap: 10px; font-size: 11.5px; font-weight: 600; color: var(--brand-700); }
+.tour-step span { color: var(--muted); font-weight: 500; }
+.tour-actions { display: flex; align-items: center; gap: 8px; }
+.tour-keys { margin-top: 10px; font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+kbd { font-family: var(--mono); font-size: 10.5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: #f8fafb; color: var(--text-2); }
+.tour-arrow { position: absolute; width: 14px; height: 14px; background: #fff; transform: rotate(45deg); }
+.tour-arrow.below { top: -7px; }
+.tour-arrow.above { bottom: -7px; }
+@media (prefers-reduced-motion: reduce) { .tour-spot, .tour-bubble, .tour-progress span { transition: none; } }
+@media (max-width: 900px) { .nav-tour { margin-left: 0; } }
+
 /* ---------- Modal / toast ---------- */
 .modal-backdrop { position: fixed; inset: 0; background: rgba(7, 47, 58, .45); display: grid; place-items: center; z-index: 50; padding: 20px; animation: fade .12s; }
 .modal { background: #fff; border-radius: 10px; width: min(620px, 100%); max-height: 90vh; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); }
