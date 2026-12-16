@@ -14,6 +14,14 @@ from playwright.async_api import async_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3000"
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "images")
 EVENT = "evt-2026-014"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def access_code():
+    env = os.path.join(ROOT, ".env.local")
+    if os.environ.get("ACCESS_CODE") or not os.path.exists(env):
+        return os.environ.get("ACCESS_CODE", "")
+    return next((l.split("=", 1)[1].strip() for l in open(env, encoding="utf-8") if l.startswith("ACCESS_CODE=")), "")
 
 
 async def snap(page, name, clip_height=None, full=False):
@@ -35,11 +43,22 @@ async def main():
         page = await ctx.new_page()
         await page.goto(URL + "/")
         await page.locator("tr.click").first.wait_for(timeout=30000)
+        if (await page.evaluate("fetch('/api/assistant').then(r => r.json())")).get("access_code_required"):
+            await page.click("#as-change")
+            await page.fill("#ac-code", access_code())
+            await page.click("#as-save")
+            await page.wait_for_selector(".modal", state="detached", timeout=60000)
+        await page.reload()
+        await page.locator("tr.click").first.wait_for(timeout=30000)
+        await page.wait_for_timeout(900)
         await snap(page, "events", clip_height=900)
 
         await page.goto(f"{URL}/#/event/{EVENT}/summary")
         await page.wait_for_selector(".kpi.lead")
         await snap(page, "summary", clip_height=900)
+        await page.evaluate("window.scrollTo(0, document.querySelector('#scatter').getBoundingClientRect().top + window.scrollY - 76)")
+        await page.wait_for_timeout(700)
+        await snap(page, "summary-charts")
         for tab in ["commercial", "technical", "discrepancies", "savings"]:
             await page.goto(f"{URL}/#/event/{EVENT}/{tab}")
             await page.wait_for_selector("#tab-content .panel")

@@ -20,6 +20,20 @@ OUT = sys.argv[2] if len(sys.argv) > 2 else "/tmp/recova-e2e"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "workspace", "RFQ-2026-014")
 AXE = "/tmp/axe.min.js"
+
+
+def access_code() -> str:
+    if os.environ.get("ACCESS_CODE"):
+        return os.environ["ACCESS_CODE"]
+    env = os.path.join(ROOT, ".env.local")
+    if os.path.exists(env):
+        for line in open(env, encoding="utf-8"):
+            if line.startswith("ACCESS_CODE="):
+                return line.split("=", 1)[1].strip()
+    return ""
+
+
+CODE = access_code()
 BANNED = re.compile(r"\b(AI|LLM|GPT|demo|sample data|language model|rules engine|machine learning|lorem)\b", re.I)
 os.makedirs(OUT, exist_ok=True)
 
@@ -94,6 +108,54 @@ async def main() -> None:
         check("logo renders", await page.evaluate("[...document.images].every(i => i.complete && i.naturalWidth > 0)"))
         await words(page, "events")
         await shot(page, "01-events")
+
+        # ---------------------------------------------------------------- access code for the company account
+        status = await page.evaluate("fetch('/api/assistant').then(r => r.json())")
+        if status.get("access_code_required"):
+            check("access code: card asks for it", "Enter the access code" in await page.inner_text(".assist"))
+            await page.click("#as-change")
+            await page.wait_for_selector("#ac-form:not(.hidden)")
+            await page.click("#as-save")
+            check("access code: required", "Enter the access code" in await page.inner_text("#pk-msg"))
+            await page.fill("#ac-code", "WRONG-CODE")
+            quiet["on"] = True
+            await page.click("#as-save")
+            await page.locator("#pk-msg .callout", has_text="not correct").wait_for(timeout=60000)
+            quiet["on"] = False
+            check("access code: wrong code rejected", True)
+            await page.fill("#ac-code", CODE)
+            await page.click("#as-save")
+            await page.wait_for_selector(".modal", state="detached", timeout=60000)
+            check("access code: correct code switches the assistant on", "Company account" in await page.inner_text(".assist")
+                  and "Enter the access code" not in await page.inner_text(".assist"))
+
+        # ---------------------------------------------------------------- portfolio charts
+        check("chart: value by status donut", await page.locator("#status-chart .c-seg").count() >= 4)
+        await page.locator("#calendar .t-row").first.scroll_into_view_if_needed()
+        await page.wait_for_timeout(300)
+        await page.mouse.move(5, 5)
+        await page.locator("#calendar .t-row").first.hover()
+        await page.wait_for_timeout(200)
+        tip = await page.inner_text(".chart-tip")
+        check("chart: tooltip on hover", await page.locator(".chart-tip.on").count() == 1 and "bids due" in tip, tip[:80])
+        await page.locator("#status-chart .c-seg").first.focus()
+        await page.wait_for_timeout(200)
+        check("chart: tooltip on keyboard focus", await page.locator(".chart-tip.on").count() == 1 and "event" in await page.inner_text(".chart-tip"))
+        await page.click('#status-chart .legend [data-key="Awarded"]')
+        check("chart: status segment filters the table", await page.locator("tr.click").count() == 1
+              and await page.locator('.pipe.active[data-status="Awarded"]').count() == 1)
+        await page.click('#status-chart .legend [data-key="Awarded"]')
+        check("chart: selecting again clears the filter", await page.locator("tr.click").count() == 6)
+        await page.locator('#status-chart .c-seg[data-key="Under evaluation"]').focus()
+        await page.keyboard.press("Enter")
+        check("chart: keyboard selects a segment", await page.locator("tr.click").count() == 2)
+        await page.click('.pipe[data-status=""]')
+        check("chart: bid calendar rows", await page.locator("#calendar .t-row").count() >= 5)
+        await page.locator("#calendar .t-row").first.click()
+        await page.wait_for_selector(".tabs")
+        check("chart: calendar row opens the event", "#/event/" in page.url)
+        await page.goto(URL + "/#/events")
+        await page.wait_for_selector("tr.click")
 
         # ---------------------------------------------------------------- top navigation
         for label, url_part, heading in [("Integrations", "#/admin/integrations", "Integrations"), ("Data & backup", "#/admin/data", "Data & backup"), ("Sourcing events", "#/events", "Sourcing events")]:
@@ -247,6 +309,35 @@ async def main() -> None:
         await page.click('.tabs button[data-tab="summary"]')
         await page.wait_for_selector(".kpi.lead .k-value")
         check("summary shows recommendation", len((await page.inner_text(".kpi.lead .k-value")).strip()) > 3, await page.inner_text(".kpi.lead .k-value"))
+        check("chart: price against technical points", await page.locator("#scatter .s-pt").count() == 3)
+        chips = page.locator("#radar button.chip")
+        check("chart: score profile series", await chips.count() == 3 and await page.locator("#radar .r-series").count() == 3)
+        await chips.first.click()
+        check("chart: legend hides a series", await page.locator("#radar .r-series.off").count() == 1)
+        await page.locator("#radar button.chip").first.click()
+        check("chart: legend shows it again", await page.locator("#radar .r-series.off").count() == 0)
+        first_before = await page.locator("#wi-ranks .rank.win .nm").inner_text()
+        for k in ["technical", "delivery", "warranty", "payment"]:
+            await page.locator(f"#w-{k}").fill("0")
+        await page.locator("#w-price").fill("100")
+        check("what-if: price-only weights shown", (await page.inner_text("#wv-price")).strip() == "100%")
+        price_only = await page.locator("#wi-ranks .rank.win .nm").inner_text()
+        check("what-if: ranking and result update", len(await page.inner_text("#wi-result")) > 10, f"{first_before} -> {price_only}")
+        await page.click("#wi-reset")
+        check("what-if: reset restores saved weights", (await page.inner_text("#wv-price")).strip() == "50%")
+        await page.locator("#w-delivery").fill("30")
+        await page.click("#wi-save")
+        check("what-if: save as event weights", await toast(page, "Weights saved"))
+        await page.wait_for_selector("#scatter")
+        await page.click('.tabs button[data-tab="criteria"]')
+        check("what-if: saved weights appear in settings", await page.input_value('input[data-weight="delivery"]') != "10")
+        await page.click('.tabs button[data-tab="summary"]')
+        await page.wait_for_selector("#scatter .s-pt")
+        target = await page.locator("#scatter .s-pt").last.get_attribute("data-key")
+        await page.locator("#scatter .s-pt").last.click()
+        await page.wait_for_selector("#costwf")
+        check("chart: selecting a bidder opens its cost build-up", "/commercial" in page.url
+              and await page.locator(f'[data-cv="{target}"][aria-pressed="true"]').count() == 1)
 
         # ---------------------------------------------------------------- settings tab
         await page.click('.tabs button[data-tab="criteria"]')
@@ -259,7 +350,8 @@ async def main() -> None:
         check("settings: weights total warning", "should be 100" in await page.inner_text("#w-total"))
         await page.click("#save-eval")
         check("settings: weights must total 100", await toast(page, "must add up to 100"))
-        await page.fill('input[data-weight="price"]', "50")
+        for k, v in {"price": "50", "technical": "30", "delivery": "10", "warranty": "5", "payment": "5"}.items():
+            await page.fill(f'input[data-weight="{k}"]', v)
         await page.fill("#fx", "EUR ninety")
         await page.click("#save-eval")
         check("settings: invalid exchange rates rejected", await toast(page, "currency and rate pairs"))
@@ -298,6 +390,10 @@ async def main() -> None:
         await page.click('[data-mode="amount"]')
         amt_cell = await page.locator("table.data >> nth=1").locator("tbody tr >> nth=0").inner_text()
         check("commercial: rates/amounts toggle", rate_cell != amt_cell)
+        wf_before = await page.locator("#wf svg").get_attribute("aria-label")
+        await page.locator("[data-cv]:not(.active)").first.click()
+        wf_after = await page.locator("#wf svg").get_attribute("aria-label")
+        check("chart: cost build-up follows the selected bidder", wf_before != wf_after and await page.locator("#wf rect").count() >= 2, f"{wf_before} -> {wf_after}")
         await page.click('[data-mode="rate"]')
         await words(page, "commercial")
         await shot(page, "05-commercial")
@@ -309,6 +405,7 @@ async def main() -> None:
             await page.click(f'[data-f="{f}"]')
             counts[f] = await page.locator("table.data tbody tr").count()
         check("technical: filters", counts["all"] >= counts["issues"] and counts["all"] >= counts["critical"] > 0, json.dumps(counts))
+        check("chart: compliance donut per bidder", await page.locator(".tech-card .donut").count() == 3)
         await page.click('[data-f="all"]')
         await words(page, "technical")
         await shot(page, "06-technical")
@@ -337,6 +434,15 @@ async def main() -> None:
         await page.wait_for_timeout(500)
         name, size = await download(page, lambda: page.click("#csv"), "discrepancies.csv")
         check("discrepancies: CSV export", name.endswith(".csv") and size > 500, f"{name} {size} B")
+        first_cat = await page.locator("#by-cat .sr").first.get_attribute("data-key")
+        await page.locator("#by-cat .sr").first.click()
+        by_chart = await page.locator("table.data tbody tr").count()
+        check("chart: category bar filters the list", 0 < by_chart < total and await page.input_value("#f-cat") == first_cat, f"{first_cat}: {by_chart}")
+        await page.locator("#by-cat .sr.sel").click()
+        await page.locator("#by-vendor .sr").first.click()
+        check("chart: bidder bar filters the list", 0 < await page.locator("table.data tbody tr").count() < total and await page.input_value("#f-vendor") != "")
+        await page.locator("#by-vendor .sr.sel").click()
+        check("chart: filters clear again", await page.locator("table.data tbody tr").count() == total)
         await words(page, "discrepancies")
         await shot(page, "07-discrepancies")
 
@@ -346,6 +452,7 @@ async def main() -> None:
         if await det.count():
             await det.click()
             check("savings: expand line detail", await page.locator(".opp details[open]").count() == 1)
+        check("chart: savings waterfall", await page.locator(".waterfall rect").count() >= 3)
         await words(page, "savings")
         await shot(page, "08-savings")
 
@@ -417,8 +524,10 @@ async def main() -> None:
         check("assistant: switch off", "Off" in await page.inner_text(".assist"))
         await page.click("#as-change")
         await page.click('label.svc-opt:has(input[value="company"])')
+        if await page.locator("#ac-form:not(.hidden)").count():
+            await page.fill("#ac-code", CODE)
         await page.click("#as-save")
-        await page.wait_for_selector(".modal", state="detached")
+        await page.wait_for_selector(".modal", state="detached", timeout=60000)
         check("assistant: company account", "Company account" in await page.inner_text(".assist"))
 
         # ---------------------------------------------------------------- integrations
@@ -434,6 +543,8 @@ async def main() -> None:
         await page.click("#svc-save")
         check("integrations: key required for OpenAI", await toast(page, "Enter an API key"))
         await page.select_option("#svc-provider", "company")
+        if await page.locator("#svc-code").is_visible():
+            await page.fill("#svc-code", CODE)
         await page.click("#svc-test")
         await page.locator("#svc-test-result .callout").wait_for(timeout=90000)
         check("integrations: test company account", "successful" in await page.inner_text("#svc-test-result"))

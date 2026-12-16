@@ -13,10 +13,17 @@
 //   ALLOWED_ORIGINS       optional comma list of extra origins allowed to call this function
 //   RATE_LIMIT_PER_MIN    optional, requests per minute per client address (default 30)
 
+import { timingSafeEqual } from "node:crypto";
+
 const ROLES = new Set(["system", "user", "assistant"]);
 const TIME_BUDGET_MS = 55000; // stay inside the 60 s function limit
 const MAX_CHARS = 150000;
 const hits = new Map(); // per-instance, best-effort rate limiting
+
+function codeMatches(given, expected) {
+  const a = Buffer.from(String(given || "")), b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
 
 function clientAddress(req) {
   return String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "unknown").split(",")[0].trim();
@@ -125,7 +132,7 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   if (!originAllowed(req)) return res.status(403).json({ error: "Requests from this origin are not allowed." });
   if (!cfg.provider) return res.status(503).json({ error: "The company assistant account is not configured. Set GEMINI_API_KEY in the hosting environment and redeploy." });
-  if (accessCode && req.headers["x-access-code"] !== accessCode) return res.status(401).json({ error: "Invalid or missing access code." });
+  if (accessCode && !codeMatches(req.headers["x-access-code"], accessCode)) return res.status(401).json({ error: "The access code is missing or not correct." });
   if (rateLimited(req)) return res.status(429).json({ error: "Too many requests. Wait a minute and try again." });
 
   let body = req.body;

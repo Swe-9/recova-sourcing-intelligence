@@ -5,13 +5,15 @@ import { answer, DEFAULT_GEMINI_MODEL, ASSISTANT_DEFAULTS, hasSavedSettings, lis
 import { buildReport, downloadBlob, exportJson, exportPdfFile, exportXlsx } from "./report.js";
 import { BRAND, CATEGORIES, EVENT_STATUSES, WORKSPACE_URL } from "./config.js";
 import { shortMoney } from "./utils.js";
+import { countUp, initTooltips, onActivate } from "./charts.js";
+import { bidCalendar, complianceDonut, costWaterfall, CRITERIA, discrepancyBars, priceTechScatter, savingsWaterfall, scoreRadar, statusDonut, whatIf } from "./visuals.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const state = {
   route: { view: "events" }, projects: [], project: null, documents: [], analysis: null, messages: [], report: null,
   service: loadSettings(), company: { configured: false }, priceMode: "rate", techFilter: "all", statusFilter: "",
-  evQuery: "", evSort: { key: "", dir: 1 }, renderSeq: 0,
+  evQuery: "", evSort: { key: "", dir: 1 }, renderSeq: 0, radarHidden: new Set(), costVendor: null,
   disc: { severity: new Set(["high", "medium", "low"]), vendor: "", category: "", q: "" },
 };
 const ACCEPT = ".pdf,.xlsx,.xlsm,.xls,.csv,.tsv,.docx,.txt,.md";
@@ -184,7 +186,7 @@ const personalConfig = (p) => ({ ...ASSISTANT_DEFAULTS, doc_reading: state.servi
   model: p.model || (p.provider === "gemini" ? DEFAULT_GEMINI_MODEL : "gpt-4o-mini"), base_url: p.provider === "openai" ? "https://api.openai.com/v1" : "" });
 function serviceConfig() {
   const s = state.service;
-  if (s.provider === "company") return state.company.configured ? { ...s, model: s.model || state.company.model || "" } : { ...s, provider: "off" };
+  if (s.provider === "company") return state.company.configured && !needsCode() ? { ...s, model: s.model || state.company.model || "" } : { ...s, provider: "off" };
   return s;
 }
 function serviceMode() {
@@ -194,6 +196,8 @@ function serviceMode() {
   if (p === "off") return "off";
   return "custom";
 }
+/** The server asks for an access code and this browser has not saved one. */
+const needsCode = () => state.service.provider === "company" && !!state.company.access_code_required && !state.service.access_code;
 function applySettings(cfg) { state.service = cfg; saveSettings(cfg); state.report = null; }
 
 function assistantDialog(onDone) {
@@ -204,6 +208,10 @@ function assistantDialog(onDone) {
       <div class="svc-opts">
         ${[["company", "Company account", px.configured ? "No setup needed" : "Not available"], ["personal", "Personal API key", "Google Gemini or OpenAI"], ["off", "Off", "Standard analysis only"]]
           .map(([v, t, s]) => `<label class="svc-opt ${v === "company" && !px.configured ? "disabled" : ""}"><input type="radio" name="svcmode" value="${v}" ${v === "company" && !px.configured ? "disabled" : ""}/><span><b>${t}</b><small>${s}</small></span></label>`).join("")}
+      </div>
+      <div id="ac-form" class="pk-form hidden">
+        <label class="field">Access code<input type="password" id="ac-code" autocomplete="off" spellcheck="false" placeholder="${state.service.access_code ? "Saved in this browser" : "Provided by your administrator"}" /></label>
+        <p class="small muted" style="margin:10px 0 0">The company account is protected. The code is stored only in this browser.</p>
       </div>
       <div id="pk-form" class="pk-form hidden">
         <div class="form-grid" style="grid-template-columns:160px minmax(0,1fr)">
@@ -216,6 +224,8 @@ function assistantDialog(onDone) {
   const sync = () => {
     $$('input[name="svcmode"]', m.el).forEach((r) => { r.checked = r.value === sel; r.closest(".svc-opt").classList.toggle("active", r.value === sel); });
     $("#pk-form", m.el).classList.toggle("hidden", sel !== "personal");
+    $("#ac-form", m.el).classList.toggle("hidden", sel !== "company" || !px.access_code_required);
+    $("#pk-msg", m.el).innerHTML = "";
   };
   if (saved) $("#pk-provider", m.el).value = saved.provider;
   $$('input[name="svcmode"]', m.el).forEach((r) => (r.onchange = () => { sel = r.value; sync(); }));
@@ -228,7 +238,17 @@ function assistantDialog(onDone) {
   };
   $("#as-save", m.el).onclick = async (e) => {
     const btn = e.currentTarget;
-    if (sel === "company") applySettings({ ...ASSISTANT_DEFAULTS, doc_reading: state.service.doc_reading, provider: "company" });
+    if (sel === "company") {
+      const cfg = { ...ASSISTANT_DEFAULTS, doc_reading: state.service.doc_reading, provider: "company", access_code: $("#ac-code", m.el).value.trim() || state.service.access_code || "" };
+      if (px.access_code_required) {
+        if (!cfg.access_code) { $("#pk-msg", m.el).innerHTML = '<div class="callout">Enter the access code.</div>'; return; }
+        btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Checking';
+        const r = await testConnection({ ...cfg, model: px.model || "" });
+        btn.disabled = false; btn.textContent = "Save";
+        if (!r.ok) { $("#pk-msg", m.el).innerHTML = `<div class="callout err">${/access code/i.test(r.message) ? "The access code is not correct." : `The company account could not be reached. ${esc(r.message)}`}</div>`; return; }
+      }
+      applySettings(cfg);
+    }
     else if (sel === "off") applySettings({ ...ASSISTANT_DEFAULTS, doc_reading: state.service.doc_reading, provider: "off" });
     else {
       const prov = $("#pk-provider", m.el).value;
@@ -332,7 +352,7 @@ async function loadEvent(id) {
 
 /** Filters inside an event belong to that event; the register's filters survive navigation until data is replaced. */
 function resetEventFilters() {
-  state.priceMode = "rate"; state.techFilter = "all";
+  state.priceMode = "rate"; state.techFilter = "all"; state.radarHidden = new Set(); state.costVendor = null;
   state.disc = { severity: new Set(["high", "medium", "low"]), vendor: "", category: "", q: "" };
 }
 function resetFilters() {
@@ -399,11 +419,14 @@ function renderEvents(el) {
     <div class="page-head"><div><h1>Sourcing events</h1><div class="desc">Bid evaluations across ${esc(BRAND.company)} sites</div></div>
       <div class="actions"><button class="btn btn-primary" id="ev-new">${icon("plus", "sm")}New sourcing event</button></div></div>
     <div class="grid g4" style="margin-bottom:16px">
-      <div class="kpi"><span class="k-label">Active events</span><span class="k-value">${active.length}</span><span class="k-sub">${P.length} this year</span></div>
-      <div class="kpi"><span class="k-label">Value under evaluation</span><span class="k-value">${shortMoney(sum(active, "recommended_cost"))}</span><span class="k-sub">recommended bids, ex-GST</span></div>
-      <div class="kpi"><span class="k-label">Savings identified</span><span class="k-value pos">${shortMoney(sum(active, "savings"))}</span><span class="k-sub">negotiation and terms</span></div>
-      <div class="kpi"><span class="k-label">Open high-severity issues</span><span class="k-value ${sum(active, "high") ? "neg" : ""}">${sum(active, "high")}</span><span class="k-sub">across active events</span></div>
+      <div class="kpi"><span class="k-label">Active events</span><span class="k-value" data-count="${active.length}">${active.length}</span><span class="k-sub">${P.length} this year</span></div>
+      <div class="kpi"><span class="k-label">Value under evaluation</span><span class="k-value" data-count="${sum(active, "recommended_cost")}" data-format="money">${shortMoney(sum(active, "recommended_cost"))}</span><span class="k-sub">recommended bids, ex-GST</span></div>
+      <div class="kpi"><span class="k-label">Savings identified</span><span class="k-value pos" data-count="${sum(active, "savings")}" data-format="money">${shortMoney(sum(active, "savings"))}</span><span class="k-sub">negotiation and terms</span></div>
+      <div class="kpi"><span class="k-label">Open high-severity issues</span><span class="k-value ${sum(active, "high") ? "neg" : ""}" data-count="${sum(active, "high")}">${sum(active, "high")}</span><span class="k-sub">across active events</span></div>
     </div>
+    ${P.length ? `<div class="grid g-1-2" style="margin-bottom:16px">
+      ${panel("Value by status", statusDonut(P, state.statusFilter), { sub: "select a status to filter", id: "status-chart" })}
+      ${panel("Bid calendar", bidCalendar(P, TODAY), { sub: "opened to bids due · select an event to open it", id: "calendar" })}</div>` : ""}
     <section class="panel"><div class="panel-head"><h2>Events<span class="sub" id="ev-count"></span></h2></div>
       ${P.length ? `<div class="toolbar"><div class="pipeline" role="group" aria-label="Filter by status">${[["", "All", P.length], ...EVENT_STATUSES.filter((s) => counts[s] || s !== "Closed").map((s) => [s, s, counts[s]])]
         .map(([v, l, n]) => `<button class="pipe ${state.statusFilter === v ? "active" : ""}" data-status="${esc(v)}" aria-pressed="${state.statusFilter === v}"><span>${esc(l)}</span><b>${n}</b></button>`).join("")}</div>
@@ -417,6 +440,9 @@ function renderEvents(el) {
     </div></div>`;
   $("#ev-new").onclick = newEventModal;
   $$(".pipe", el).forEach((b) => (b.onclick = () => { state.statusFilter = b.dataset.status; renderEvents(el); }));
+  if ($("#status-chart")) onActivate($("#status-chart"), "[data-key]", (k) => { state.statusFilter = state.statusFilter === k ? "" : k; renderEvents(el); $("#ev-table")?.scrollIntoView({ block: "nearest" }); });
+  if ($("#calendar")) onActivate($("#calendar"), "[data-key]", (id) => go(`#/event/${encodeURIComponent(id)}`));
+  if (!state.countedEvents) { state.countedEvents = true; countUp(el, (v, kind) => (kind === "money" ? shortMoney(v) : String(Math.round(v)))); }
   if ($("#ev-q")) $("#ev-q").oninput = (e) => { state.evQuery = e.target.value; renderEventTable(); };
   renderEventTable();
   $("#as-change").onclick = () => assistantDialog(() => renderEvents(el));
@@ -465,6 +491,11 @@ function renderEventTable() {
 
 function assistantCard() {
   const cfg = serviceConfig(), on = assistantOn(cfg), mode = serviceMode();
+  if (needsCode()) {
+    return panel("Assistant", `<div class="assist"><span class="assist-dot"></span><div><b>Company account</b><small>Enter the access code to switch it on</small></div>
+      <button class="btn btn-primary btn-sm" id="as-change">Enter code</button></div>
+    <p class="small muted" style="margin:12px 0 0">Until then, every feature works with standard analysis.</p>`);
+  }
   const label = !on ? "Off" : mode === "company" ? "Company account" : mode === "personal" ? `Personal key · ${cfg.provider === "gemini" ? "Gemini" : "OpenAI"}` : assistantLabel(cfg);
   return panel("Assistant", `<div class="assist"><span class="assist-dot ${on ? "on" : ""}"></span><div><b>${esc(label)}</b>
       <small>${on ? "Q&amp;A, document reading and report summaries" : "Standard analysis only"}</small></div>
@@ -501,7 +532,7 @@ const needBids = (el, title) => { el.innerHTML = panel(title, `<div class="empty
 function renderSummary(el) {
   const a = state.analysis, s = a.summary, p = state.project;
   if (!s.quotations) return renderDocuments(el);
-  const ccy = a.base_currency, d = s.discrepancies, weights = a.scoring.weights || {};
+  const ccy = a.base_currency, d = s.discrepancies;
   const vendors = [...a.vendors].sort((x, y) => (x.scores.position || 99) - (y.scores.position || 99));
   const rec = a.vendors.find((v) => v.id === s.recommended_id);
   const conditions = rec ? a.discrepancies.filter((x) => String(x.vendor_id) === String(rec.id) && x.severity !== "low").slice(0, 5) : [];
@@ -533,18 +564,78 @@ function renderSummary(el) {
         <td>${v.scores.qualified ? badge("yes", v.id === s.recommended_id ? "Recommended" : "Qualified") : `<span title="${esc((v.scores.disqualification_reasons || []).join("; "))}">${badge("no", "Not qualified")}</span>`}</td></tr>`).join("")}
       </tbody></table></div>`, { flush: true })}
     <div class="grid g2">
+      ${panel("Price against technical", priceTechScatter(a), { sub: "bubble size shows scope covered · select a bidder", id: "scatter" })}
+      ${panel("Score profile", `<div id="radar">${scoreRadar(a, state.radarHidden)}</div>`, { sub: "0 to 100 by criterion" })}</div>
+    ${panel("What if the weights change?", whatIfPanel(a), { sub: "move the sliders to re-rank the bidders", id: "whatif" })}
+    <div class="grid g2">
       ${panel("Evaluated cost", stackedBars(a.vendors.map((v) => ({ label: v.name, total: v.commercial.evaluated_cost, values: {
         base: v.commercial.normalised_base - v.commercial.discount, freight: v.commercial.freight + v.commercial.packing, missing: v.commercial.missing_item_loading,
         fin: Math.max(0, v.commercial.payment_financing), del: v.commercial.delivery_loading } })),
       [{ key: "base", label: "Price at BOQ qty", color: "#0f6e84" }, { key: "freight", label: "Freight", color: "#8cc8d5" }, { key: "missing", label: "Missing scope", color: "#c2453a" },
         { key: "fin", label: "Payment terms", color: "#f0b429" }, { key: "del", label: "Delivery", color: "#6b7f8e" }], { valueFmt: (v) => shortMoney(v, ccy) }), { sub: "ex-GST" })}
-      ${panel("Weighted score", stackedBars(a.vendors.filter((v) => v.scores.overall !== undefined).map((v) => ({ label: v.name, total: v.scores.overall,
-        values: Object.fromEntries(Object.entries(weights).map(([k, w]) => [k, ((v.scores[k] || 0) * w) / 100])) })),
-      [{ key: "price", label: "Price", color: "#0a4554" }, { key: "technical", label: "Technical", color: "#16849d" }, { key: "delivery", label: "Delivery", color: "#8cc8d5" },
-        { key: "warranty", label: "Warranty", color: "#6b7f8e" }, { key: "payment", label: "Payment", color: "#f0b429" }].filter((g) => weights[g.key] !== undefined),
-      { valueFmt: (v) => fmt(v), totalLabel: (r) => fmt(r.total) }), { sub: "out of 100" })}</div>
-    ${panel("Key findings", `<ul class="findings">${a.insights.map((t) => `<li>${md(t).replace(/^<p>|<\/p>$/g, "")}</li>`).join("")}</ul>`)}
+      ${panel("Key findings", `<ul class="findings">${a.insights.map((t) => `<li>${md(t).replace(/^<p>|<\/p>$/g, "")}</li>`).join("")}</ul>`)}</div>
   </div>`;
+  onActivate($("#scatter"), "[data-key]", (id) => { state.costVendor = id; go(`#/event/${encodeURIComponent(p.id)}/commercial`); });
+  const bindRadar = () => $$("#radar [data-series]").forEach((b) => b.tagName === "BUTTON" && (b.onclick = () => {
+    const n = b.dataset.series;
+    if (state.radarHidden.has(n)) state.radarHidden.delete(n); else state.radarHidden.add(n);
+    $("#radar").innerHTML = scoreRadar(a, state.radarHidden); bindRadar();
+  }));
+  bindRadar();
+  bindWhatIf(a);
+}
+
+/** Sliders start at the event's saved weights; bars keep one row per bidder so changes animate. */
+function whatIfPanel(a) {
+  const saved = mergedSettings(state.project.settings).weights;
+  const keys = Object.keys(a.scoring.weights || {}).filter((k) => CRITERIA[k]);
+  if (!keys.length) return '<p class="muted" style="margin:0">Scores appear once quotations are priced.</p>';
+  const rows = a.vendors.filter((v) => v.scores.overall !== undefined);
+  return `<div class="whatif"><div class="sliders">${keys.map((k) => `<div class="slider"><label for="w-${k}"><span>${CRITERIA[k]}</span><b id="wv-${k}"></b></label>
+      <input type="range" id="w-${k}" data-w="${k}" min="0" max="100" step="5" value="${Number(saved[k]) || 0}" /></div>`).join("")}
+      <div class="row" style="margin-top:4px"><button class="btn btn-secondary btn-sm" id="wi-reset">Reset</button><button class="btn btn-primary btn-sm" id="wi-save">Save as event weights</button></div></div>
+    <div><div class="rank-list" id="wi-ranks">${rows.map((v) => `<div class="rank" data-id="${esc(v.id)}"><span class="pos"></span><span class="nm" title="${esc(v.name)}">${esc(v.name)}${v.scores.qualified ? "" : '<small>Not qualified</small>'}</span>
+      <div class="bar"><span></span></div><b class="sc"></b></div>`).join("")}</div>
+      <div class="whatif-result" id="wi-result" aria-live="polite"></div></div></div>`;
+}
+
+function bindWhatIf(a) {
+  const box = $("#whatif");
+  if (!box || !$("#wi-ranks", box)) return;
+  const sliders = $$("[data-w]", box), current = a.summary.recommended_id;
+  const update = () => {
+    const raw = Object.fromEntries(sliders.map((x) => [x.dataset.w, Number(x.value)]));
+    const { rows, winner, norm } = whatIf(a, raw);
+    for (const k of Object.keys(norm)) $(`#wv-${k}`, box).textContent = `${Math.round(norm[k])}%`;
+    rows.forEach((r, i) => {
+      const el = $(`.rank[data-id="${CSS.escape(String(r.id))}"]`, box);
+      if (!el) return;
+      el.style.order = i;
+      el.classList.toggle("win", winner && r.id === winner.id);
+      el.classList.toggle("nq", !r.qualified);
+      $(".pos", el).textContent = i + 1;
+      $(".bar span", el).style.width = `${Math.max(2, r.overall)}%`;
+      $(".sc", el).textContent = r.overall.toFixed(1);
+      el.title = r.qualified ? "" : "Not qualified: cannot be recommended";
+    });
+    const name = (id) => (a.vendors.find((v) => v.id === id) || {}).name || "—";
+    $("#wi-result", box).innerHTML = !winner ? "" : winner.id === current
+      ? `<div class="callout ok">${esc(winner.name)} stays recommended with these weights.</div>`
+      : `<div class="callout">With these weights the recommendation changes from <b>${esc(name(current))}</b> to <b>${esc(winner.name)}</b>.</div>`;
+  };
+  sliders.forEach((x) => (x.oninput = update));
+  update();
+  $("#wi-reset", box).onclick = () => { const saved = mergedSettings(state.project.settings).weights; sliders.forEach((x) => (x.value = Number(saved[x.dataset.w]) || 0)); update(); };
+  $("#wi-save", box).onclick = async () => {
+    const weights = { ...mergedSettings(state.project.settings).weights, ...Object.fromEntries(sliders.map((x) => [x.dataset.w, Number(x.value)])) };
+    if (!Object.values(weights).some((v) => v > 0)) return toast("Set at least one weight above zero", "error");
+    const total = Object.values(weights).reduce((t, v) => t + v, 0);
+    for (const k of Object.keys(weights)) weights[k] = Math.round((weights[k] / total) * 100);
+    const drift = 100 - Object.values(weights).reduce((t, v) => t + v, 0);
+    if (drift) { const top = Object.keys(weights).sort((x, y) => weights[y] - weights[x])[0]; weights[top] += drift; }
+    if (!(await attempt(() => store.saveProject({ ...state.project, settings: { ...(state.project.settings || {}), weights } }), "Weights saved and bids re-evaluated"))) return;
+    await loadEvent(state.project.id); await loadProjects(); route();
+  };
 }
 
 // ---- Documents ----------------------------------------------------------------------------------
@@ -721,7 +812,10 @@ function renderCommercial(el) {
     ["Delivery", (t) => t.delivery], ["Warranty", (t) => t.warranty], ["Validity", (t) => t.validity && `${t.validity}${t.valid_until ? ` (until ${dateFmt(t.valid_until)})` : ""}`],
     ["Freight", (t) => t.freight], ["Taxes", (t) => t.taxes], ["Exclusions", (t) => (t.exclusions || []).join("; ")], ["Deviations", (t) => (t.declared_deviations || []).join("; ")],
     ["Reference", (t) => t.reference && `${t.reference}${t.quote_date ? `, ${dateFmt(t.quote_date)}` : ""}`]];
+  const costV = V.find((v) => v.id === state.costVendor) || V.find((v) => v.id === a.summary.recommended_id) || V[0];
   el.innerHTML = `<div class="stack">
+    ${panel("Cost build-up", `<div id="wf">${costWaterfall(costV, ccy)}</div>`, { sub: "from price at BOQ quantities to evaluated cost", id: "costwf",
+      actions: `<div class="seg" role="group" aria-label="Bidder">${V.map((v) => `<button class="${v.id === costV.id ? "active" : ""}" data-cv="${esc(v.id)}" aria-pressed="${v.id === costV.id}">${esc(v.name.split(/\s+/)[0])}</button>`).join("")}</div>` })}
     ${panel("Evaluated cost", `<div class="table-wrap"><table class="data"><thead><tr><th>Bidder</th><th>Rank</th><th class="num">Quoted</th><th class="num">At BOQ qty</th><th class="num">Freight</th>
       <th class="num">Missing scope</th><th class="num">Payment terms</th><th class="num">Delivery</th><th class="num">Evaluated</th><th class="num">Incl. GST</th></tr></thead><tbody>
       ${[...V].sort((x, y) => x.commercial.evaluated_cost - y.commercial.evaluated_cost).map((v) => { const c = v.commercial; return `<tr class="${v.id === a.summary.recommended_id ? "highlight" : ""}">
@@ -737,6 +831,12 @@ function renderCommercial(el) {
     ${panel("Terms", `<div class="table-wrap"><table class="data"><thead><tr><th>Term</th>${V.map((v) => `<th>${esc(v.name)}</th>`).join("")}</tr></thead><tbody>
       ${termRows.map(([label, f]) => `<tr><td class="nowrap"><b>${label}</b></td>${V.map((v) => { const x = f(v.terms); return `<td>${x ? esc(x) : '<span class="muted">—</span>'}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`, { flush: true })}</div>`;
   $$("[data-mode]", el).forEach((b) => (b.onclick = () => { state.priceMode = b.dataset.mode; renderCommercial(el); }));
+  $$("[data-cv]", el).forEach((b) => (b.onclick = () => {
+    state.costVendor = b.dataset.cv;
+    const v = V.find((x) => String(x.id) === b.dataset.cv);
+    $("#wf").innerHTML = costWaterfall(v, ccy);
+    $$("[data-cv]", el).forEach((x) => { x.classList.toggle("active", x === b); x.setAttribute("aria-pressed", x === b); });
+  }));
 }
 
 // ---- Technical ----------------------------------------------------------------------------------
@@ -751,10 +851,9 @@ function renderTechnical(el) {
     if (f === "critical") return p.critical;
     return true;
   });
-  el.innerHTML = `<div class="stack"><div class="grid g${Math.max(1, Math.min(4, V.length))}">${V.map((v) => { const t = v.technical, c = t.counts || {}; return `
-      <div class="kpi"><span class="k-label">${esc(v.name)}</span><span class="k-value">${pct(t.score, 0)}</span>
-        <div class="bar ${t.score >= 80 ? "ok" : t.score >= 60 ? "warn" : "bad"}" style="margin:5px 0 4px"><span style="width:${t.score || 0}%"></span></div>
-        <span class="k-sub">${t.critical_deviations ? `<b style="color:var(--bad)">${plural(t.critical_deviations, "critical deviation")}</b>` : `${c.deviation || 0} deviations · ${c.clarify || 0} to clarify`}</span></div>`; }).join("")}</div>
+  el.innerHTML = `<div class="stack"><div class="grid g${Math.max(1, Math.min(3, V.length))}">${V.map((v) => { const t = v.technical; return `
+      <section class="panel tech-card"><div class="panel-head"><h2 title="${esc(v.name)}">${esc(v.name)}</h2>${t.critical_deviations ? badge("high", plural(t.critical_deviations, "critical deviation")) : badge("yes", "No critical deviations")}</div>
+        <div class="panel-body">${complianceDonut(v)}</div></section>`; }).join("")}</div>
     ${panel("Compliance", `<div class="table-wrap"><table class="data"><thead><tr><th>Parameter</th><th>Requirement</th>${V.map((v) => `<th>${esc(v.name)}</th>`).join("")}</tr></thead><tbody>
       ${rows.map((r) => { const p = params.find((x) => x.id === r.param_id); return `<tr><td><b>${esc(p.parameter)}</b>${p.critical ? ` ${badge("high", "Critical", true)}` : ""}<div class="cell-sub">${esc(p.group.replace(/^[A-Z]\.\s*/, ""))}</div></td>
         <td class="nowrap">${esc(p.required)}</td>${V.map((v) => { const c = r.cells[vkey(v.id)] || {}; return `<td title="${esc(c.note || "")}"><div class="cmp"><span class="cmp-dot cmp-${esc(c.status || "not_stated")}"></span>${esc(c.offered || "Not stated")}</div>
@@ -773,7 +872,10 @@ function renderDiscrepancies(el) {
   const list = all.filter((d) => F.severity.has(d.severity) && (!F.vendor || d.vendor === F.vendor) && (!F.category || d.category === F.category)
     && (!F.q || `${d.message} ${d.item || ""} ${d.category}`.toLowerCase().includes(F.q.toLowerCase())));
   const cnt = (s) => all.filter((d) => d.severity === s).length;
-  el.innerHTML = `<section class="panel"><div class="panel-head"><h2>Discrepancies<span class="sub">${list.length} of ${all.length}</span></h2><button class="btn btn-secondary btn-sm" id="csv">${icon("download", "sm")}CSV</button></div>
+  el.innerHTML = `${all.length ? `<div class="grid g2" style="margin-bottom:16px">
+      ${panel("By category", discrepancyBars(all, "category", F.category), { sub: "select to filter", id: "by-cat" })}
+      ${panel("By bidder", discrepancyBars(all, "vendor", F.vendor), { sub: "select to filter", id: "by-vendor" })}</div>` : ""}
+    <section class="panel"><div class="panel-head"><h2>Discrepancies<span class="sub">${list.length} of ${all.length}</span></h2><button class="btn btn-secondary btn-sm" id="csv">${icon("download", "sm")}CSV</button></div>
     <div class="filters">${["high", "medium", "low"].map((s) => `<label class="chk"><input type="checkbox" data-sev="${s}" ${F.severity.has(s) ? "checked" : ""}/>${s[0].toUpperCase() + s.slice(1)} ${cnt(s)}</label>`).join("")}
       <select id="f-vendor" aria-label="Bidder"><option value="">All bidders</option>${vendors.map((v) => `<option ${F.vendor === v ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>
       <select id="f-cat" aria-label="Category"><option value="">All categories</option>${cats.map((c) => `<option ${F.category === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>
@@ -784,6 +886,8 @@ function renderDiscrepancies(el) {
       : '<div class="empty"><b>No discrepancies match</b></div>'}</section>`;
   $$("[data-sev]", el).forEach((c) => (c.onchange = () => { c.checked ? F.severity.add(c.dataset.sev) : F.severity.delete(c.dataset.sev); renderDiscrepancies(el); }));
   $("#f-vendor").onchange = (e) => { F.vendor = e.target.value; renderDiscrepancies(el); };
+  if ($("#by-cat")) onActivate($("#by-cat"), "[data-key]", (k) => { F.category = F.category === k ? "" : k; renderDiscrepancies(el); });
+  if ($("#by-vendor")) onActivate($("#by-vendor"), "[data-key]", (k) => { F.vendor = F.vendor === k ? "" : k; renderDiscrepancies(el); });
   $("#f-cat").onchange = (e) => { F.category = e.target.value; renderDiscrepancies(el); };
   $("#f-q").oninput = (e) => { F.q = e.target.value; clearTimeout(F._t); F._t = setTimeout(() => { renderDiscrepancies(el); const q = $("#f-q"); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }, 250); };
   $("#csv").onclick = () => {
@@ -808,6 +912,7 @@ function renderSavings(el) {
       <div class="kpi lead"><span class="k-label">Savings identified</span><span class="k-value pos">${money(s.addressable_savings, ccy)}</span><span class="k-sub">${pct(s.addressable_savings_pct)} of recommended bid</span></div>
       <div class="kpi"><span class="k-label">Recommended bid</span><span class="k-value">${money(s.recommended_cost, ccy)}</span><span class="k-sub">${esc(s.recommended_vendor || "—")}</span></div>
       <div class="kpi"><span class="k-label">Negotiation target</span><span class="k-value">${s.recommended_cost ? money(s.recommended_cost - (s.addressable_savings || 0), ccy) : "—"}</span><span class="k-sub">evaluated, ex-GST</span></div></div>
+    ${savingsWaterfall(a) ? panel("From bid to negotiation target", savingsWaterfall(a), { sub: "each opportunity that can be negotiated" }) : ""}
     ${panel("Opportunities", opps.length ? opps.map((o) => `<div class="opp"><div><div class="opp-cat">${esc(o.category)}${o.addressable ? "" : " · option"}</div>
         <div class="opp-title">${esc(o.title)}</div></div><div class="opp-saving">${o.savings ? money(o.savings, ccy) : "<small>Not quantified</small>"}</div>
       <div class="opp-desc">${esc(o.description)}</div>${itemTable(o.items)}</div>`).join("")
@@ -1135,6 +1240,7 @@ function newEventModal() {
 // ------------------------------------------------------------------------------------------------
 (async function boot() {
   renderStatic();
+  initTooltips();
   try { await loadProjects(); } catch (e) { toast(`Browser storage is unavailable: ${e.message}`, "error"); }
   const companyP = companyAccountStatus();
   if (!state.projects.length && !localStorage.getItem("recova.workspace")) {

@@ -20,7 +20,7 @@ Recova Sourcing Intelligence compares the bids like for like, checks every line 
   <img alt="Vercel" src="https://img.shields.io/badge/hosting-Vercel-000000?logo=vercel&logoColor=white">
   <img alt="Documents" src="https://img.shields.io/badge/reads-PDF%20%7C%20Excel%20%7C%20Word%20%7C%20CSV-0a4554">
   <img alt="Google Gemini" src="https://img.shields.io/badge/assistant-Google%20Gemini%20(optional)-8E75B2?logo=googlegemini&logoColor=white">
-  <img alt="Browser checks" src="https://img.shields.io/badge/checks-114%20browser%20%2B%20axe--core-157347">
+  <img alt="Browser checks" src="https://img.shields.io/badge/checks-142%20browser%20%2B%20axe--core-157347">
 </p>
 
 <p>
@@ -46,11 +46,13 @@ Open **[recova-sourcing-intelligence.vercel.app](https://recova-sourcing-intelli
 
 Then try:
 
-1. **RFQ-2026-014 → Summary**: Novaflow is the lowest bid but is not qualified (SS316L offered against SS904L, installation missing), so Shreeji is recommended at ₹2.57 Cr.
-2. **Technical**: the compliance matrix converts units before comparing (kW and HP, bar and psi, m³/h and l/min) and marks every deviation.
-3. **Discrepancies**: arithmetic errors, a quantity mismatch, missing scope, offers about to expire. Filter by bidder or severity, then export to CSV.
-4. **Ask** → *"What must be closed before award?"*: an answer drawn from the evaluation and the bid documents.
-5. **Report** → **PDF**: a branded evaluation report with a document-control block, ready for the capex committee.
+1. **Sourcing events**: select a slice of *Value by status* to filter the register, or a bar in the *Bid calendar* to open that event.
+2. **RFQ-2026-014 → Summary**: Novaflow is the lowest bid but is not qualified (SS316L offered against SS904L, installation missing), so Shreeji is recommended at ₹2.57 Cr. Drag the sliders under *What if the weights change?* and watch the ranking move.
+3. **Price against technical**: select a bubble to open that bidder's cost build-up, from price at BOQ quantities to evaluated cost.
+4. **Discrepancies**: select a category or bidder bar to filter the list, then export it to CSV.
+5. **Ask** → *"What must be closed before award?"*, then **Report** → **PDF** for a branded evaluation report ready for the capex committee.
+
+The company assistant account is protected with an access code. Without it, every feature still works with standard analysis.
 
 ---
 
@@ -61,22 +63,25 @@ Then try:
 <td width="50%" valign="top">
 
 ### Sourcing events
-A register of RFQs with site, category, owner, bid due date, status pipeline, recommended bidder, value and open issues. Search, filter and sort; *Needs attention* lists expiring offers, high-severity issues and recommendations waiting for approval.
+A register of RFQs with site, category, owner, bid due date, status pipeline, recommended bidder, value and open issues. A *Value by status* donut and a *Bid calendar* filter and open events; *Needs attention* lists expiring offers, high-severity issues and recommendations waiting for approval.
 
 ### Document reading
 PDF tables are rebuilt from text positions; Excel, Word and CSV are read directly. Each file is classified as a BOQ, specification or quotation, and the bidder, line items, totals, commercial terms and technical parameters are extracted. Anything can be corrected in the document view.
 
 ### Commercial evaluation
-Bids are compared at BOQ quantities, ex-GST, with loadings for missing scope, open freight, payment terms (cost of capital) and late delivery. Foreign-currency bids are converted. L1/L2/L3 ranking, line-by-line rates and a terms comparison.
+Bids are compared at BOQ quantities, ex-GST, with loadings for missing scope, open freight, payment terms (cost of capital) and late delivery. Foreign-currency bids are converted. L1/L2/L3 ranking, a cost build-up waterfall per bidder, line-by-line rates and a terms comparison.
 
 ### Technical compliance
-A unit-aware matrix for limits, ranges, ± tolerances, IP/IE/PN classes and material grades (SS904L is not SS316L). Critical parameters count double; vague replies such as "as per design" are flagged for clarification.
+A unit-aware matrix for limits, ranges, ± tolerances, IP/IE/PN classes and material grades (SS904L is not SS316L). Critical parameters count double; vague replies such as "as per design" are flagged for clarification. A compliance donut shows each bidder at a glance.
 
 </td>
 <td width="50%" valign="top">
 
+### What-if scoring
+A price-against-technical bubble chart, a score profile for every bidder, and sliders that re-weight price, technical, delivery, warranty and payment live. The ranking re-orders as you drag; save the result as the event's weights.
+
 ### Discrepancies and savings
-Arithmetic and total errors, tax errors, quantity and unit mismatches, missing or extra items, rate outliers, missing terms, offer expiry, exclusions and declared deviations. Savings come from negotiation targets, error recovery, quantity alignment, payment and freight terms, split awards and right-sizing.
+Arithmetic and total errors, tax errors, quantity and unit mismatches, missing or extra items, rate outliers, missing terms, offer expiry, exclusions and declared deviations, with clickable breakdowns by category and bidder. Savings come from negotiation targets, error recovery, quantity alignment, payment and freight terms, split awards and right-sizing, shown as a waterfall to the negotiation target.
 
 ### Ask
 Plain-language questions about bids, terms, deviations or a single line item. Answers use the evaluation and the relevant passages of the documents, with sources listed under each answer.
@@ -93,9 +98,9 @@ Per-event scoring weights, pass marks, loadings and exchange rates. Backup and r
 
 <div align="center">
 
-<img src="docs/images/technical.jpg" alt="The technical compliance matrix for RFQ-2026-014: each requirement with what each bidder offered, coloured compliant, to clarify, deviation or not stated, and a compliance score per bidder" width="85%">
+<img src="docs/images/summary-charts.jpg" alt="RFQ-2026-014 summary charts: evaluated cost against technical compliance as bubbles, a score profile radar for three bidders, and sliders that re-weight the criteria with a live ranking" width="85%">
 
-<sub><i>Technical compliance: every requirement against every offer, with units converted and critical parameters marked.</i></sub>
+<sub><i>Price against technical, score profiles and what-if weights: drag a slider and the ranking re-orders.</i></sub>
 
 </div>
 
@@ -127,7 +132,7 @@ flowchart LR
 
 Users choose on the Sourcing events page (*Assistant → Change*):
 
-1. **Company account** (default when the server has a key): requests go through `/api/assistant`, so the key never reaches the browser.
+1. **Company account** (default when the server has a key): requests go through `/api/assistant`, so the key never reaches the browser. When `ACCESS_CODE` is set, each browser enters the code once.
 2. **Personal API key**: a Google Gemini or OpenAI key, verified with one small call and stored only in that browser.
 3. **Off**: standard analysis only.
 
@@ -160,7 +165,7 @@ node tools/dev-server.mjs 3000      # site and /api/assistant on http://127.0.0.
 | `sh tools/deploy.sh` | Links the Vercel project, copies the assistant settings from `.env.local` and deploys to production |
 | `python3 tools/make_documents.py` | Recreates the workspace bid documents in `workspace/<RFQ>/` (needs reportlab, openpyxl, python-docx) |
 | `node tools/build-workspace.mjs --check` | Reads every workspace document with the site's own modules and writes `workspace/index.json` (needs xlsx, jszip, pdfjs-dist) |
-| `python tests/e2e_test.py` | 114 browser checks: every page, button, upload, export and download, plus an axe-core accessibility scan |
+| `python tests/e2e_test.py` | 142 browser checks: every page, button, chart, upload, export and download, plus an axe-core accessibility scan |
 | `python tests/assistant_test.py` | Company account and personal-key flows against the live provider (`PERSONAL_KEY=…`) |
 | `python tests/date_shift_test.py` | Opens the workspace with the browser clock in the future and checks the calendar moves with it |
 | `python tools/capture_screenshots.py` | Refreshes the images in `docs/images` |
