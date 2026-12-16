@@ -10,6 +10,11 @@ Upload the BOQ, the technical specification and every bidder's quotation, in PDF
 Recova Sourcing Intelligence compares the bids like for like, checks every line and parameter, flags what needs clarifying, finds savings and writes the evaluation report.
 
 <p>
+  <a href="https://recova-sourcing-intelligence.vercel.app"><img alt="Live site" src="https://img.shields.io/badge/live%20site-recova--sourcing--intelligence.vercel.app-0f6e84?style=for-the-badge&logo=vercel&logoColor=white"></a>
+  <a href="https://github.com/Swe-9/recova-sourcing-intelligence"><img alt="GitHub repository" src="https://img.shields.io/badge/github-Swe--9%2Frecova--sourcing--intelligence-181717?style=for-the-badge&logo=github&logoColor=white"></a>
+</p>
+
+<p>
   <img alt="JavaScript ES modules" src="https://img.shields.io/badge/JavaScript-ES%20modules-F7DF1E?logo=javascript&logoColor=black">
   <img alt="No build step" src="https://img.shields.io/badge/build-none-0f6e84">
   <img alt="Vercel" src="https://img.shields.io/badge/hosting-Vercel-000000?logo=vercel&logoColor=white">
@@ -37,11 +42,7 @@ Recova Sourcing Intelligence compares the bids like for like, checks every line 
 
 ## Try it in 30 seconds
 
-```sh
-node tools/dev-server.mjs 3000      # then open http://127.0.0.1:3000
-```
-
-The first visit opens the standard workspace: six sourcing events and 27 bid documents for a lithium-ion battery recycler with plants in Hosur and Chakan.
+Open **[recova-sourcing-intelligence.vercel.app](https://recova-sourcing-intelligence.vercel.app)**. No sign-up is needed: the first visit opens the standard workspace: six sourcing events and 27 bid documents for a lithium-ion battery recycler with plants in Hosur and Chakan.
 
 Then try:
 
@@ -192,7 +193,7 @@ Loaded automatically on first visit. Event dates move forward in whole weeks to 
 
 ## Deployment
 
-The site is about 1.5 MB including the workspace documents. pdf.js, SheetJS, JSZip and jsPDF load from public CDNs only when a feature needs them.
+The live site at **[recova-sourcing-intelligence.vercel.app](https://recova-sourcing-intelligence.vercel.app)** runs on **Vercel** and deploys automatically on every push to `main` of **[github.com/Swe-9/recova-sourcing-intelligence](https://github.com/Swe-9/recova-sourcing-intelligence)**. The site is about 1.5 MB including the workspace documents. pdf.js, SheetJS, JSZip and jsPDF load from public CDNs only when a feature needs them.
 
 ```sh
 sh tools/deploy.sh
@@ -291,7 +292,7 @@ docs/images/             README images (not deployed)
 
 <div align="center">
 
-**[Quick start](#quick-start)** · **[Deployment](#deployment)** · **[Security](#security-and-privacy)**
+**[Live site](https://recova-sourcing-intelligence.vercel.app)** · **[GitHub](https://github.com/Swe-9/recova-sourcing-intelligence)** · **[Quick start](#quick-start)** · **[Security](#security-and-privacy)**
 
 <sub>Built with JavaScript ES modules, pdf.js, SheetJS, JSZip, jsPDF and Vercel Functions. © 2026 Recova Materials Pvt Ltd. Internal use only.</sub>
 
