@@ -194,6 +194,21 @@ const slug = (t) => String(t).toLowerCase().replace(/<[^>]+>/g, "").replace(/&[a
 const panel = (title, body, { sub = "", actions = "", flush = false, cls = "", id = "" } = {}) =>
   `<section class="panel ${cls}" id="${id || `p-${slug(title)}`}"><div class="panel-head"><h2>${title}${sub ? `<span class="sub">${sub}</span>` : ""}</h2>${actions ? `<div class="row">${actions}</div>` : ""}</div><div class="panel-body ${flush ? "flush" : ""}">${body}</div></section>`;
 const note = (text) => `<div class="table-note">${text}</div>`;
+const oneLine = (v) => String(v).replace(/\s*[\r\n]+\s*/g, " ");
+/** Grow `textarea.fit` boxes to show all of their text. They stay single-line: Enter is ignored and pasted line breaks are joined on save. */
+function fitText(root) {
+  $$("textarea.fit", root).forEach((t) => {
+    t.addEventListener("input", () => fitBox(t));
+    t.addEventListener("keydown", (e) => { if (e.key === "Enter") e.preventDefault(); });
+  });
+  requestAnimationFrame(() => $$("textarea.fit", root).forEach(fitBox));
+}
+function fitBox(t) {
+  if (!t.offsetParent) return; // not laid out yet; keeps its one-row height
+  t.style.height = "auto";
+  t.style.height = `${t.scrollHeight + t.offsetHeight - t.clientHeight}px`;
+}
+window.addEventListener("resize", () => $$("textarea.fit").forEach(fitBox));
 
 // ------------------------------------------------------------------------------------------------
 // Assistant access: company account (server key), personal key (this browser) or off
@@ -682,7 +697,7 @@ function renderDocuments(el) {
         <td><div class="doc-name"><span class="ext ext-${esc(ext)}">${esc(ext)}</span><span>${esc(d.filename)}<div class="cell-sub">${(d.size / 1024).toFixed(0)} KB · ${dateFmt(d.uploaded_at)}${/assistant/.test(ex.extraction_method || "") ? " · read with assistant" : ""}${/edited/.test(ex.extraction_method || "") ? " · edited" : ""}</div></span></div>
           ${warns.length || d.error ? `<ul class="warn-list">${[...warns, ...(d.error ? [d.error] : [])].map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}</td>
         <td><select class="inline-select" data-act="type" aria-label="Document type">${Object.entries(TYPE_LABEL).map(([k, l]) => `<option value="${k}" ${d.doc_type === k ? "selected" : ""}>${l}</option>`).join("")}</select></td>
-        <td>${d.doc_type === "quotation" ? `<input class="inline-input" data-act="vendor" value="${esc(d.vendor)}" aria-label="Bidder" />` : '<span class="muted">—</span>'}</td>
+        <td>${d.doc_type === "quotation" ? `<input class="inline-input" data-act="vendor" value="${esc(d.vendor)}" size="${Math.max(22, String(d.vendor || "").length + 3)}" aria-label="Bidder" />` : '<span class="muted">—</span>'}</td>
         <td class="num">${ex.line_items ? ex.line_items.length : "—"}</td><td class="num">${ex.spec_params ? ex.spec_params.length : "—"}</td>
         <td>${badge(d.status, d.status === "processed" ? "Read" : d.status === "error" ? "Failed" : "Reading")}</td>
         <td><div class="row-actions"><button class="btn-icon" data-act="view" title="Open and edit" aria-label="Open ${esc(d.filename)}">${icon("eye")}</button>
@@ -756,7 +771,7 @@ async function documentModal(id) {
   const num = (v) => (v === null || v === undefined || v === "" ? "" : v);
   const itemsPane = () => `<div class="table-wrap"><table class="data edit"><thead><tr><th style="width:44px">#</th><th>Description</th><th class="num" style="width:90px">Qty</th><th style="width:70px">Unit</th>
       <th class="num" style="width:130px">Unit price</th><th class="num" style="width:140px">Amount</th><th style="width:36px"></th></tr></thead><tbody>
-      ${ex.line_items.map((i, n) => `<tr data-n="${n}"><td><input data-f="item_no" value="${esc(i.item_no)}"/></td><td><input data-f="description" value="${esc(i.description)}"/></td>
+      ${ex.line_items.map((i, n) => `<tr data-n="${n}"><td><input data-f="item_no" value="${esc(i.item_no)}" aria-label="Item number"/></td><td><textarea class="fit" rows="1" data-f="description" aria-label="Description">${esc(i.description)}</textarea></td>
         <td><input data-f="qty" type="number" step="any" value="${num(i.qty)}"/></td><td><input data-f="unit" value="${esc(i.unit)}"/></td>
         <td><input data-f="unit_price" type="number" step="any" value="${num(i.unit_price)}"/></td><td><input data-f="amount" type="number" step="any" value="${num(i.amount)}"/></td>
         <td><button class="btn-icon" data-del="${n}" title="Remove line">${icon("x", "sm")}</button></td></tr>`).join("")}</tbody></table></div>
@@ -769,7 +784,7 @@ async function documentModal(id) {
     <div class="label-sm" style="margin-top:16px">Totals as stated</div><div class="form-grid" style="grid-template-columns:repeat(5,minmax(0,1fr))">${TT.map(([k, l]) => `<label class="field">${l}<input data-total="${k}" type="number" step="any" value="${num(ex.totals[k])}"/></label>`).join("")}</div>`;
   const specCol = d.doc_type === "quotation" ? "offered" : "required";
   const specsPane = () => ex.spec_params.length ? `<div class="table-wrap"><table class="data edit"><thead><tr><th>Group</th><th>Parameter</th><th>${specCol === "offered" ? "Offered" : "Requirement"}</th><th style="width:80px">Critical</th></tr></thead><tbody>
-      ${ex.spec_params.map((x, n) => `<tr data-p="${n}"><td class="small muted">${esc(x.group)}</td><td><input data-pf="parameter" value="${esc(x.parameter)}"/></td><td><input data-pf="${specCol}" value="${esc(x[specCol] || x.required || "")}"/></td>
+      ${ex.spec_params.map((x, n) => `<tr data-p="${n}"><td class="small muted">${esc(x.group)}</td><td><textarea class="fit" rows="1" data-pf="parameter" aria-label="Parameter">${esc(x.parameter)}</textarea></td><td><textarea class="fit" rows="1" data-pf="${specCol}" aria-label="${specCol === "offered" ? "Offered" : "Requirement"}">${esc(x[specCol] || x.required || "")}</textarea></td>
         <td><input type="checkbox" data-pf="critical" ${x.critical ? "checked" : ""}/></td></tr>`).join("")}</tbody></table></div>` : '<div class="empty">No technical parameters in this document.</div>';
   const panes = {
     items: itemsPane, terms: termsPane, specs: specsPane,
@@ -784,16 +799,17 @@ async function documentModal(id) {
     const pane = $("#pane", m.el);
     $$("tr[data-n]", pane).forEach((tr) => {
       const it = ex.line_items[Number(tr.dataset.n)];
-      $$("input[data-f]", tr).forEach((inp) => { const f = inp.dataset.f; it[f] = inp.type === "number" ? (inp.value === "" ? null : Number(inp.value)) : inp.value; });
+      $$("[data-f]", tr).forEach((inp) => { const f = inp.dataset.f; it[f] = inp.type === "number" ? (inp.value === "" ? null : Number(inp.value)) : oneLine(inp.value); });
     });
     $$("input[data-term]", pane).forEach((inp) => { const k = inp.dataset.term; const v = inp.type === "number" ? (inp.value === "" ? undefined : Number(inp.value)) : inp.value || undefined; if (v === undefined) delete ex.terms[k]; else ex.terms[k] = v; });
     $$("input[data-total]", pane).forEach((inp) => { const k = inp.dataset.total; if (inp.value === "") delete ex.totals[k]; else ex.totals[k] = Number(inp.value); });
-    $$("tr[data-p]", pane).forEach((tr) => { const x = ex.spec_params[Number(tr.dataset.p)]; $$("input[data-pf]", tr).forEach((inp) => { x[inp.dataset.pf] = inp.type === "checkbox" ? inp.checked : inp.value; }); });
+    $$("tr[data-p]", pane).forEach((tr) => { const x = ex.spec_params[Number(tr.dataset.p)]; $$("[data-pf]", tr).forEach((inp) => { x[inp.dataset.pf] = inp.type === "checkbox" ? inp.checked : oneLine(inp.value); }); });
   };
   // Draw a pane from `ex`. Callers collect() the visible inputs first; render() never reads the DOM.
   const render = (k) => {
     cur = k;
     $("#pane", m.el).innerHTML = panes[k]();
+    fitText($("#pane", m.el));
     $$(".subtabs button", m.el).forEach((c) => { c.classList.toggle("active", c.dataset.pane === k); c.setAttribute("aria-selected", c.dataset.pane === k); });
     $("#m-save", m.el).classList.toggle("hidden", k === "text");
     if (k === "items") {
@@ -801,7 +817,7 @@ async function documentModal(id) {
         collect();
         ex.line_items.push({ item_no: String(ex.line_items.length + 1), description: "", qty: null, unit: "", unit_price: null, amount: null, make: "", part_no: "", remarks: "", section: "" });
         render("items");
-        $(`tr[data-n="${ex.line_items.length - 1}"] input[data-f="description"]`, m.el)?.focus();
+        $(`tr[data-n="${ex.line_items.length - 1}"] [data-f="description"]`, m.el)?.focus();
       };
       $$("[data-del]", m.el).forEach((b) => (b.onclick = () => { collect(); ex.line_items.splice(Number(b.dataset.del), 1); render("items"); }));
     }
@@ -962,7 +978,7 @@ function renderAsk(el) {
   el.innerHTML = `<div class="qa"><section class="panel chat"><div class="panel-head"><h2>Ask about ${esc(p.code || "this event")}</h2>
       <div class="row"><span class="small muted">Assistant: <b id="ask-svc">${esc(svcLabel)}</b></span><button class="btn btn-ghost btn-sm" id="ask-change">Change</button><button class="btn btn-ghost btn-sm" id="clear-chat">Clear</button></div></div>
       <div class="chat-log" id="chat-log"></div>
-      <div class="chat-input"><textarea id="q" aria-label="Question" placeholder="Ask about bids, deviations, terms or a line item" rows="1"></textarea><button class="btn btn-primary" id="send">Ask</button></div></section>
+      <div class="chat-input"><textarea id="q" aria-label="Question" placeholder="Ask about bids, terms or deviations" rows="1"></textarea><button class="btn btn-primary" id="send">Ask</button></div></section>
     ${panel("Try asking", `<div class="suggest">${sugg.map((q) => `<button>${icon("arrow", "sm")}${esc(q)}</button>`).join("")}</div>`, { flush: true })}</div>`;
   const log = $("#chat-log");
   const render = () => {
@@ -1079,15 +1095,16 @@ function renderCriteria(el) {
       <div class="form-actions"><button class="btn btn-primary" id="save-proj">Save details</button></div>`)}
     ${panel("Scoring weights", `<div class="grid g5">${Object.keys(w).map((k) => `<label class="field">${k[0].toUpperCase() + k.slice(1)} (%)<input type="number" min="0" max="100" step="1" data-weight="${k}" value="${w[k]}" /></label>`).join("")}</div>`,
       { sub: '<span id="w-total"></span>' })}
-    ${panel("Evaluation rules", `<div class="grid g4">
+    ${panel("Evaluation rules", `<div class="grid g4 fields">
       ${num("technical_threshold", "Technical pass mark (%)")}${num("min_coverage_pct", "Minimum scope coverage (%)")}${num("cost_of_capital_pct", "Cost of capital (% p.a.)")}${num("freight_loading_pct", "Freight loading (%)")}
       ${num("required_delivery_days", "Required delivery (days)", "1")}${num("delivery_loading_pct_per_week", "Late delivery loading (%/week)")}${num("outlier_pct", "High rate flag (% over median)")}${num("low_outlier_pct", "Low rate flag (% under median)")}
       <label class="field">Base currency<input type="text" data-key="base_currency" value="${esc(s.base_currency || "")}" placeholder="${esc(state.analysis.base_currency)}" /></label>
       <label class="field">Missing scope<select data-key="load_missing_items"><option value="true" ${s.load_missing_items ? "selected" : ""}>Load at highest rate</option><option value="false" ${!s.load_missing_items ? "selected" : ""}>Do not load</option></select></label>
-      <label class="field span-2">Exchange rates (1 unit in INR)<input type="text" id="fx" value="${esc(Object.entries(s.fx_rates).filter(([k]) => k !== "INR").map(([k, v]) => `${k} ${v}`).join(", "))}" />
+      <label class="field span-2">Exchange rates (1 unit in INR)<textarea class="fit" rows="1" id="fx">${esc(Object.entries(s.fx_rates).filter(([k]) => k !== "INR").map(([k, v]) => `${k} ${v}`).join(", "))}</textarea>
         <span class="hint">For example: EUR 90, USD 83</span></label></div>
       <div class="form-actions"><button class="btn btn-primary" id="save-eval">Save and re-evaluate</button><button class="btn btn-secondary" id="reset-eval">Restore defaults</button></div>`)}
     ${panel("Delete event", `<div class="row"><span class="muted">Removes the event, its documents and its questions from this browser.</span><span class="spacer"></span><button class="btn btn-danger" id="del-proj">${icon("trash", "sm")}Delete event</button></div>`)}</div>`;
+  fitText(el);
   const save = async (patch, msg) => { if (!(await attempt(() => store.saveProject({ ...state.project, ...patch }), msg))) return; await loadEvent(p.id); await loadProjects(); route(); };
   const wTotal = () => {
     const t = $$("[data-weight]", el).reduce((n, i) => n + (Number(i.value) || 0), 0);

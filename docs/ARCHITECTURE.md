@@ -151,7 +151,7 @@ Environment variables: `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODELS
 
 ## Quality checks
 
-- `tests/e2e_test.py`: 146 browser checks across every page, button, chart, upload, export and download, the product tour, the access code, keyboard use, security headers, a mobile layout and an axe-core accessibility scan.
+- `tests/e2e_test.py`: 148 browser checks across every page, button, chart, upload, export and download, the product tour, the access code, keyboard use, security headers, a mobile layout and an axe-core accessibility scan.
 - `tests/assistant_test.py`: company account and personal-key flows against the live provider.
 - `tests/fallback_test.py`: a server with a failing company key; checks the explanation, the own-key prompt and answers with the personal key.
 - `tests/date_shift_test.py`: the standard workspace opened with the clock months ahead.

@@ -333,6 +333,9 @@ async def main() -> None:
         check("document view: add line", await page.locator(".modal tr[data-n]").count() == n_lines + 1)
         await page.locator(".modal tr[data-n]").last.locator("[data-del]").click()
         check("document view: delete line", await page.locator(".modal tr[data-n]").count() == n_lines)
+        await page.wait_for_timeout(200)
+        clipped = await page.evaluate("() => [...document.querySelectorAll('.modal textarea.fit')].filter((t) => t.scrollHeight > t.clientHeight + 2).length")
+        check("document view: long descriptions shown in full", clipped == 0, f"{clipped} clipped")
         for pane in ["terms", "specs", "text", "items"]:
             await page.click(f'.subtabs button[data-pane="{pane}"]')
             check(f"document view: {pane} pane", await page.locator(f'.subtabs button[data-pane="{pane}"].active').count() == 1)
@@ -405,6 +408,11 @@ async def main() -> None:
         check("settings: criteria saved", await toast(page, "Criteria saved"))
         await page.wait_for_selector("#fx")
         check("settings: values persisted", "EUR 91" in await page.input_value("#fx") and await page.input_value('input[data-key="technical_threshold"]') == "75")
+        tight = await page.evaluate("""() => [...document.querySelectorAll('select')].filter((s) => s.offsetParent).filter((s) => {
+            const st = getComputedStyle(s), c = document.createElement('canvas').getContext('2d'); c.font = `${st.fontSize} ${st.fontFamily}`;
+            const room = s.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
+            return parseFloat(st.paddingRight) < 24 || c.measureText(s.options[s.selectedIndex]?.text || '').width > room + 1; }).map((s) => s.id || s.dataset.key)""")
+        check("layout: drop-down text stays clear of the arrow", not tight, ",".join(tight))
         await page.click("#reset-eval")
         check("settings: restore defaults", await toast(page, "Defaults restored"))
         await page.wait_for_selector("#del-proj")

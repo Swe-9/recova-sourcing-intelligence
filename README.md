@@ -20,7 +20,7 @@ Recova Sourcing Intelligence compares the bids like for like, checks every line 
   <img alt="Vercel" src="https://img.shields.io/badge/hosting-Vercel-000000?logo=vercel&logoColor=white">
   <img alt="Documents" src="https://img.shields.io/badge/reads-PDF%20%7C%20Excel%20%7C%20Word%20%7C%20CSV-0a4554">
   <img alt="Google Gemini" src="https://img.shields.io/badge/assistant-Google%20Gemini%20(optional)-8E75B2?logo=googlegemini&logoColor=white">
-  <img alt="Browser checks" src="https://img.shields.io/badge/checks-146%20browser%20%2B%20axe--core-157347">
+  <img alt="Browser checks" src="https://img.shields.io/badge/checks-148%20browser%20%2B%20axe--core-157347">
 </p>
 
 <p>
@@ -170,7 +170,7 @@ node tools/dev-server.mjs 3000      # site and /api/assistant on http://127.0.0.
 | `sh tools/deploy.sh` | Links the Vercel project, copies the assistant settings from `.env.local` and deploys to production |
 | `python3 tools/make_documents.py` | Recreates the workspace bid documents in `workspace/<RFQ>/` (needs reportlab, openpyxl, python-docx) |
 | `node tools/build-workspace.mjs --check` | Reads every workspace document with the site's own modules and writes `workspace/index.json` (needs xlsx, jszip, pdfjs-dist) |
-| `python tests/e2e_test.py` | 146 browser checks: every page, button, chart, upload, export and download, the product tour, plus an axe-core accessibility scan |
+| `python tests/e2e_test.py` | 148 browser checks: every page, button, chart, upload, export and download, the product tour, plus an axe-core accessibility scan |
 | `python tests/assistant_test.py` | Company account and personal-key flows against the live provider (`PERSONAL_KEY=…`) |
 | `python tests/fallback_test.py` | With a server whose company key fails: the reason is shown, *Use your own API key* opens the dialog, and answers work with the personal key |
 | `python tests/date_shift_test.py` | Opens the workspace with the browser clock in the future and checks the calendar moves with it |
