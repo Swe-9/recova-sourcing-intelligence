@@ -31,7 +31,8 @@ Recova Sourcing Intelligence compares the bids like for like, checks every line 
   <a href="#deployment">Deployment</a> ·
   <a href="#security-and-privacy">Security</a> ·
   <a href="docs/ARCHITECTURE.md">Architecture</a> ·
-  <a href="docs/sample-outputs/README.md">Sample outputs</a>
+  <a href="docs/sample-outputs/README.md">Sample outputs</a> ·
+  <a href="#screenshots">Screenshots</a>
 </p>
 
 <img src="docs/images/events.jpg" alt="The sourcing events register: four headline figures, a status filter, the events table with owner, bid due date, recommended bidder, value and open issues, and a list of items that need attention" width="100%">
@@ -39,6 +40,20 @@ Recova Sourcing Intelligence compares the bids like for like, checks every line 
 <sub><i>The sourcing events register: what is under evaluation, what it is worth, and what needs attention this week.</i></sub>
 
 </div>
+
+---
+
+## Links
+
+| | |
+| :--- | :--- |
+| **Live application** | [recova-sourcing-intelligence.vercel.app](https://recova-sourcing-intelligence.vercel.app) (no login, no install) |
+| **Product tour** | [recova-sourcing-intelligence.vercel.app/#/tour](https://recova-sourcing-intelligence.vercel.app/#/tour) |
+| **Source code** | [github.com/Swe-9/recova-sourcing-intelligence](https://github.com/Swe-9/recova-sourcing-intelligence) |
+| **Technical architecture** | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| **Deployment instructions** | [Quick start](#quick-start) and [Deployment](#deployment) |
+| **Sample outputs** | [docs/sample-outputs](docs/sample-outputs/README.md): PDF and Excel evaluation reports, JSON, discrepancy CSVs |
+| **Screenshots** | [Every page](#screenshots), in [docs/images](docs/images) |
 
 ---
 
@@ -55,6 +70,17 @@ Then try:
 5. **Ask** → *"What must be closed before award?"*, then **Report** → **PDF** for a branded evaluation report ready for the capex committee.
 
 The assistant runs on the company's Google Gemini key, so it works straight away. If that key is busy or out of quota, the page says so and offers **Use your own API key**: paste a free Gemini key and carry on. Every feature also works without the assistant.
+
+---
+
+## Business value
+
+Figures from the standard workspace (six events, 15 bidders, 27 documents):
+
+- **₹23.94 Cr** of recommended bids across the four events under way, all 2–4% under budget.
+- **₹31.34 L** of savings identified from negotiation targets, error recovery and payment terms.
+- **52 discrepancies** found across five evaluated events, with **13** high-severity issues still open.
+- **RFQ-2026-014:** the lowest bid (₹2.33 Cr) is not qualified, with four critical deviations including SS316L offered against SS904L. Awarding on price alone would have bought non-compliant equipment.
 
 ---
 
@@ -254,6 +280,20 @@ The full technical architecture (components, pipeline, evaluation method, langua
 
 ---
 
+## Screenshots
+
+| | |
+| :---: | :---: |
+| <img src="docs/images/summary.jpg" alt="Event summary with recommendation, bid ranking and headline figures" width="100%"><br><sub>Summary: recommendation, ranking and headline figures</sub> | <img src="docs/images/commercial.jpg" alt="Commercial view with cost build-up waterfall and line-by-line rates" width="100%"><br><sub>Commercial: cost build-up and line-by-line rates</sub> |
+| <img src="docs/images/technical.jpg" alt="Technical compliance donuts and requirement-against-offer matrix" width="100%"><br><sub>Technical: compliance by bidder and parameter</sub> | <img src="docs/images/discrepancies.jpg" alt="Discrepancy breakdown by category and bidder with the findings list" width="100%"><br><sub>Discrepancies: breakdown and every finding</sub> |
+| <img src="docs/images/savings.jpg" alt="Savings waterfall from recommended bid to negotiation target" width="100%"><br><sub>Savings: from bid to negotiation target</sub> | <img src="docs/images/document.jpg" alt="Document view with extracted line items that can be corrected" width="100%"><br><sub>Documents: extracted data, ready to correct</sub> |
+| <img src="docs/images/ask.jpg" alt="Ask page with an answer about the recommendation and what to close before award" width="100%"><br><sub>Ask: plain-language answers with sources</sub> | <img src="docs/images/report.jpg" alt="Evaluation report with document control" width="100%"><br><sub>Report: PDF, Excel and JSON</sub> |
+| <img src="docs/images/settings.jpg" alt="Event settings with scoring weights, evaluation rules and exchange rates" width="100%"><br><sub>Settings: weights, rules and exchange rates</sub> | <img src="docs/images/tour.jpg" alt="Product tour highlighting the price against technical chart" width="100%"><br><sub>Product tour: 30 steps through every page</sub> |
+
+<p align="center"><img src="docs/images/mobile.jpg" alt="Event summary on a phone" width="280"><br><sub>On a phone</sub></p>
+
+---
+
 ## Security and privacy
 
 <table>
@@ -316,8 +356,8 @@ docs/images/             README images (not deployed)
 
 <div align="center">
 
-**[Live site](https://recova-sourcing-intelligence.vercel.app)** · **[GitHub](https://github.com/Swe-9/recova-sourcing-intelligence)** · **[Architecture](docs/ARCHITECTURE.md)** · **[Sample outputs](docs/sample-outputs/README.md)** · **[Quick start](#quick-start)**
+**[Live site](https://recova-sourcing-intelligence.vercel.app)** · **[Product tour](https://recova-sourcing-intelligence.vercel.app/#/tour)** · **[GitHub](https://github.com/Swe-9/recova-sourcing-intelligence)** · **[Architecture](docs/ARCHITECTURE.md)** · **[Deployment](#deployment)** · **[Sample outputs](docs/sample-outputs/README.md)** · **[Screenshots](#screenshots)**
 
-<sub>Built with JavaScript ES modules, pdf.js, SheetJS, JSZip, jsPDF and Vercel Functions. © 2026 Recova Materials Pvt Ltd. Internal use only.</sub>
+<sub>Built with JavaScript ES modules, pdf.js, SheetJS, JSZip, jsPDF and Vercel Functions.<br>Recova Materials Pvt Ltd, its people, suppliers and figures are illustrative.</sub>
 
 </div>

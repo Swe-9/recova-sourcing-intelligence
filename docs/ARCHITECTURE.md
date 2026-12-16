@@ -1,5 +1,7 @@
 # Technical architecture
 
+[Live application](https://recova-sourcing-intelligence.vercel.app) · [Source code](https://github.com/Swe-9/recova-sourcing-intelligence) · [README](../README.md) · [Deployment](../README.md#deployment) · [Sample outputs](sample-outputs/README.md) · [Screenshots](../README.md#screenshots)
+
 Recova Sourcing Intelligence is a single-page web application with one serverless function. Bid documents are read and evaluated in the browser; a large language model (Google Gemini, through the company account or a personal key) adds natural-language answers, reading of unstructured documents and written report summaries.
 
 | Brief requirement | Where it is met |

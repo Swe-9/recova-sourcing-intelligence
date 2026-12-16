@@ -40,6 +40,7 @@ async def main():
     async with async_playwright() as p:
         browser = await p.chromium.launch(channel="chrome", headless=True)
         ctx = await browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1.5)
+        await ctx.add_init_script("localStorage.setItem('recova.tourSeen', '1')")  # no tour invitation in the pictures
         page = await ctx.new_page()
         await page.goto(URL + "/")
         await page.locator("tr.click").first.wait_for(timeout=30000)
@@ -82,6 +83,19 @@ async def main():
         await page.goto(f"{URL}/#/event/{EVENT}/report")
         await page.locator("#report-doc h1").wait_for(timeout=120000)
         await snap(page, "report", clip_height=900)
+
+        await page.goto(f"{URL}/#/event/{EVENT}/criteria")
+        await page.wait_for_selector("#p-cat")
+        await snap(page, "settings", clip_height=900)
+
+        await page.goto(f"{URL}/#/tour")
+        await page.locator('.tour-bubble[data-step="1"]').wait_for(timeout=30000)
+        for n in range(2, 13):
+            await page.keyboard.press("ArrowRight")
+            await page.locator(f'.tour-bubble[data-step="{n}"]:not(.moving)').wait_for(timeout=30000)
+        await page.wait_for_timeout(500)
+        await snap(page, "tour", clip_height=900)
+        await page.keyboard.press("Escape")
 
         m = await ctx.new_page()
         await m.set_viewport_size({"width": 390, "height": 844})
