@@ -2,6 +2,7 @@
 import { extOf, readDocument, SUPPORTED } from "./readers.js";
 import { extractStructured } from "./extract.js";
 import { assistantOn, assistantRead, loadSettings } from "./assistant.js";
+import { fetchRetry } from "./utils.js";
 
 const DB_NAME = "recova-sourcing", DB_VERSION = 1;
 let dbp = null;
@@ -84,7 +85,7 @@ export async function getFile(id) {
   if (f) return f;
   const doc = await getDocument(id);
   if (doc && doc.source_url) {
-    const r = await fetch(doc.source_url);
+    const r = await fetchRetry(doc.source_url);
     if (r.ok) return { id, blob: await r.blob(), name: doc.filename };
   }
   return null;

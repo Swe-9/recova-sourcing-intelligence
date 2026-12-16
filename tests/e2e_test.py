@@ -240,7 +240,8 @@ async def main() -> None:
         check("unsupported file is rejected with a message", "unsupported" in (await page.inner_text(".upload-tray")).lower())
         await page.locator(".upload-tray .x-btn").click()
         dt = await page.evaluate_handle("""async () => {
-            const r = await fetch('/workspace/RFQ-2026-017/BOQ_RFQ-2026-017.xlsx');
+            const get = (u) => fetch(u).catch(() => fetch(u));
+            const r = await get('/workspace/RFQ-2026-017/BOQ_RFQ-2026-017.xlsx');
             const dt = new DataTransfer(); dt.items.add(new File([await r.blob()], 'Dropped_BOQ.xlsx')); return dt; }""")
         await page.dispatch_event("#dropzone", "drop", {"dataTransfer": dt})
         await page.locator("#tray-title", has_text="added").wait_for(timeout=60000)

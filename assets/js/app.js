@@ -4,7 +4,7 @@ import { analyse, mergedSettings } from "./engine.js";
 import { answer, DEFAULT_GEMINI_MODEL, ASSISTANT_DEFAULTS, hasSavedSettings, listModels, assistantOn, assistantLabel, loadSettings, companyAccountStatus, saveSettings, testConnection } from "./assistant.js";
 import { buildReport, downloadBlob, exportJson, exportPdfFile, exportXlsx } from "./report.js";
 import { BRAND, CATEGORIES, EVENT_STATUSES, WORKSPACE_URL } from "./config.js";
-import { shortMoney } from "./utils.js";
+import { fetchRetry, shortMoney } from "./utils.js";
 import { countUp, initTooltips, onActivate } from "./charts.js";
 import { bidCalendar, complianceDonut, costWaterfall, CRITERIA, discrepancyBars, priceTechScatter, savingsWaterfall, scoreRadar, statusDonut, whatIf } from "./visuals.js";
 
@@ -378,7 +378,7 @@ async function refreshEvent() {
 }
 
 async function loadWorkspace() {
-  const r = await fetch(WORKSPACE_URL);
+  const r = await fetchRetry(WORKSPACE_URL);
   if (!r.ok) throw new Error(`Workspace could not be loaded (HTTP ${r.status})`);
   const ids = await store.importWorkspace(await r.json());
   for (const id of ids) {

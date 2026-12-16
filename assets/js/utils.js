@@ -103,6 +103,11 @@ export function money(value, currency = "INR", ascii = false) {
   return `${sign}${sym}${v.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
 }
 
+/** fetch() that tries once more after a dropped connection; HTTP error responses are returned as they are. */
+export async function fetchRetry(url, options = {}) {
+  try { return await fetch(url, options); } catch (_) { return fetch(url, options); }
+}
+
 export const round = (v, d = 2) => (v === null || v === undefined ? v : Math.round(v * 10 ** d) / 10 ** d);
 
 /** Compact money for narrative text: ₹2.57 Cr, ₹2.88 L. */
