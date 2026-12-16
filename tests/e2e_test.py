@@ -94,7 +94,8 @@ async def main() -> None:
         ctx = await browser.new_context(viewport={"width": 1440, "height": 900}, accept_downloads=True)
         await ctx.add_init_script("window.print = () => { window.__printed = (window.__printed || 0) + 1; };")
         page = await ctx.new_page()
-        page.on("console", lambda m: log(m.type, m.text) if m.type in ("error", "warning") else None)
+        # Chrome's "Failed to load resource" message carries the URL only in its location, so add it
+        page.on("console", lambda m: log(m.type, m.text + (f" ({m.location.get('url')})" if m.text.startswith("Failed to load resource") and m.location.get("url") else "")) if m.type in ("error", "warning") else None)
         page.on("pageerror", lambda e: console.append(f"pageerror: {e}"))
         page.on("requestfailed", lambda r: log("requestfailed", f"{r.url} {r.failure}"))
         page.on("response", lambda r: log(f"http {r.status}", r.url) if r.status >= 400 else None)
