@@ -1,0 +1,1141 @@
+{
+  "title": "Techno-Commercial Evaluation Report",
+  "doc_no": "TCE-RFQ-2026-011",
+  "doc_control": [
+    [
+      "Document no.",
+      "TCE-RFQ-2026-011"
+    ],
+    [
+      "Revision",
+      "R0"
+    ],
+    [
+      "Date",
+      "16 Dec 2026"
+    ],
+    [
+      "Event",
+      "RFQ-2026-011"
+    ],
+    [
+      "Prepared by",
+      "Neha Kulkarni"
+    ],
+    [
+      "Classification",
+      "Confidential"
+    ]
+  ],
+  "generated_at": "16 Dec 2026, 7:53 pm",
+  "project": {
+    "id": "evt-2026-011",
+    "name": "Pre-treatment Line 2 - Shredding & Black-Mass Separation",
+    "code": "RFQ-2026-011",
+    "site": "Pre-treatment Plant 1, Chakan",
+    "category": "Pre-treatment & shredding",
+    "client": "Recova Materials Pvt Ltd",
+    "owner": "Neha Kulkarni",
+    "status": "Recommended",
+    "description": "Inert-atmosphere shredding, granulation, classification and dust collection for a second 2 t/h black-mass line."
+  },
+  "currency": "INR",
+  "summary_source": "Assistant",
+  "executive_summary": [
+    "This techno-commercial bid evaluation covers the procurement of Pre-treatment Line 2 for shredding and black-mass separation at Pre-treatment Plant 1 in Chakan, featuring inert-atmosphere shredding, granulation, classification, and dust collection for a second 2 t/h line. Three vendors participated in the tender process, which was evaluated across price, technical compliance, delivery, warranty, and payment terms against an approved project budget of ₹7.88 Cr.",
+    "The lowest bidder, Tecnoshred Machines Pvt Ltd at ₹7.15 Cr, was disqualified due to failing the technical compliance threshold with a score of 68.4 percent, alongside two critical deviations and missing scope items. Vecor Recycling Systems GmbH ranked third with an evaluated cost of ₹8.82 Cr. Precimeca Engineering Pvt Ltd emerged as the highest-scoring qualified bidder with an overall weighted score of 90.3 out of 100 and an evaluated cost of ₹7.59 Cr.",
+    "We recommend awarding the contract to Precimeca Engineering Pvt Ltd at ₹7.59 Cr, which is well within the budget limit. This recommendation is subject to successful negotiations to correct an arithmetic overstatement of ₹45,000 in their quotation, address minor technical deviations including noise levels and warranty duration, and leverage value engineering on high-value items.",
+    "Key risks include minor technical deviations in noise levels and warranty terms from Precimeca, alongside currency and freight variables from international bidding. Addressable savings of ₹45,000 have been identified through arithmetic correction, with further potential savings available through targeted design-to-cost reviews on the six major BOQ items accounting for 81 percent of the bidder's price."
+  ],
+  "kpis": {
+    "documents": 5,
+    "boq_documents": 1,
+    "quotations": 3,
+    "specifications": 1,
+    "reference_items": 11,
+    "reference_source": "boq",
+    "vendors": 3,
+    "spec_parameters": 14,
+    "discrepancies": {
+      "high": 4,
+      "medium": 6,
+      "low": 3
+    },
+    "l1_vendor": "Tecnoshred Machines Pvt Ltd",
+    "l1_cost": 71539140.65,
+    "recommended_vendor": "Precimeca Engineering Pvt Ltd",
+    "recommended_id": "evt-2026-011-d3",
+    "recommended_cost": 75879286.79,
+    "recommendation_basis": "Precimeca Engineering Pvt Ltd has the highest weighted techno-commercial score (90.3/100) among technically qualified bidders.",
+    "estimate_total": 78800000,
+    "addressable_savings": 45000,
+    "addressable_savings_pct": 0.1
+  },
+  "insights": [
+    "**Precimeca Engineering Pvt Ltd** leads at ₹7.59 Cr evaluated, scoring 90.3 / 100.",
+    "Lowest bid **Tecnoshred Machines Pvt Ltd** (₹7.15 Cr) is not qualified (technical compliance 68% below 70% threshold; two critical deviations).",
+    "Four high-severity issues to close before award.",
+    "₹45,000 (0.1%) available through negotiation and terms.",
+    "Recommended bid is 3.7% under budget."
+  ],
+  "vendors": [
+    "Precimeca Engineering Pvt Ltd",
+    "Tecnoshred Machines Pvt Ltd",
+    "Vecor Recycling Systems GmbH"
+  ],
+  "vendor_summary": [
+    {
+      "vendor": "Precimeca Engineering Pvt Ltd",
+      "document": "Quotation_Precimeca_Engineering.xlsx",
+      "rank": "L2",
+      "quoted_total": 76044000,
+      "normalised_base": 75359000,
+      "evaluated_cost": 75879286.79,
+      "evaluated_with_tax": 89443906.79,
+      "coverage_pct": 100,
+      "technical_score": 89.5,
+      "critical_deviations": 0,
+      "overall_score": 90.3,
+      "position": 1,
+      "qualified": true,
+      "reasons": []
+    },
+    {
+      "vendor": "Vecor Recycling Systems GmbH",
+      "document": "Quotation_Vecor_Recycling_Systems.pdf",
+      "rank": "L3",
+      "quoted_total": 84321900,
+      "normalised_base": 84321900,
+      "evaluated_cost": 88248759.33,
+      "evaluated_with_tax": 88248759.33,
+      "coverage_pct": 100,
+      "technical_score": 100,
+      "critical_deviations": 0,
+      "overall_score": 86.1,
+      "position": 2,
+      "qualified": true,
+      "reasons": []
+    },
+    {
+      "vendor": "Tecnoshred Machines Pvt Ltd",
+      "document": "Quotation_Tecnoshred_Machines.docx",
+      "rank": "L1",
+      "quoted_total": 66382000,
+      "normalised_base": 66382000,
+      "evaluated_cost": 71539140.65,
+      "evaluated_with_tax": 83487900.65,
+      "coverage_pct": 90.9,
+      "technical_score": 68.4,
+      "critical_deviations": 2,
+      "overall_score": 85.8,
+      "position": 3,
+      "qualified": false,
+      "reasons": [
+        "technical compliance 68% below 70% threshold",
+        "two critical deviations"
+      ]
+    }
+  ],
+  "scoring": {
+    "weights": {
+      "price": 50,
+      "technical": 30,
+      "delivery": 10,
+      "warranty": 5,
+      "payment": 5
+    },
+    "basis": "Precimeca Engineering Pvt Ltd has the highest weighted techno-commercial score (90.3/100) among technically qualified bidders.",
+    "rows": [
+      {
+        "vendor": "Precimeca Engineering Pvt Ltd",
+        "price": 94.3,
+        "technical": 89.5,
+        "delivery": 90,
+        "warranty": 75,
+        "payment": 71,
+        "overall": 90.3
+      },
+      {
+        "vendor": "Tecnoshred Machines Pvt Ltd",
+        "price": 100,
+        "technical": 68.4,
+        "delivery": 100,
+        "warranty": 50,
+        "payment": 56,
+        "overall": 85.8
+      },
+      {
+        "vendor": "Vecor Recycling Systems GmbH",
+        "price": 81.1,
+        "technical": 100,
+        "delivery": 75,
+        "warranty": 100,
+        "payment": 62,
+        "overall": 86.1
+      }
+    ]
+  },
+  "commercial_terms": [
+    {
+      "vendor": "Precimeca Engineering Pvt Ltd",
+      "reference": "PEPL/Q/2026/1164",
+      "quote_date": "2026-10-26",
+      "price_basis": "FOR site, Chakan",
+      "payment": "15% advance with PO, 75% before dispatch, 10% after performance guarantee test",
+      "delivery": "20 weeks from date of PO",
+      "warranty": "18 months from date of commissioning",
+      "validity": "90 days from date of quotation",
+      "freight": "Included up to site",
+      "taxes": "GST @ 18% extra"
+    },
+    {
+      "vendor": "Tecnoshred Machines Pvt Ltd",
+      "reference": "TSM/OFF/26-27/093",
+      "quote_date": "2026-10-24",
+      "price_basis": "",
+      "payment": "40% advance with PO, balance 60% against proforma before dispatch",
+      "delivery": "18 weeks from PO",
+      "warranty": "12 months from supply",
+      "validity": "30 days from date of offer",
+      "freight": "Included",
+      "taxes": "18% extra"
+    },
+    {
+      "vendor": "Vecor Recycling Systems GmbH",
+      "reference": "VRS-IN-2026-0387",
+      "quote_date": "2026-10-21",
+      "price_basis": "FCA Augsburg, Germany (Incoterms 2020)",
+      "payment": "30% advance with PO, 60% against shipping documents, 10% after commissioning",
+      "delivery": "24 weeks ex-works from receipt of advance",
+      "warranty": "24 months from commissioning",
+      "validity": "90 days from date of offer",
+      "freight": "Sea freight and transit insurance extra, to be borne by purchaser",
+      "taxes": "Customs duty and IGST in purchaser's account"
+    }
+  ],
+  "cost_build_up": [
+    {
+      "vendor": "Precimeca Engineering Pvt Ltd",
+      "normalised_base": 75359000,
+      "discount": 0,
+      "freight": 0,
+      "packing": 0,
+      "missing_item_loading": 0,
+      "payment_financing": 520286.79,
+      "delivery_loading": 0,
+      "evaluated_cost": 75879286.79,
+      "tax_amount": 13564620,
+      "evaluated_with_tax": 89443906.79
+    },
+    {
+      "vendor": "Tecnoshred Machines Pvt Ltd",
+      "normalised_base": 66382000,
+      "discount": 0,
+      "freight": 0,
+      "packing": 0,
+      "missing_item_loading": 4057200,
+      "payment_financing": 1099940.65,
+      "delivery_loading": 0,
+      "evaluated_cost": 71539140.65,
+      "tax_amount": 11948760,
+      "evaluated_with_tax": 83487900.65
+    },
+    {
+      "vendor": "Vecor Recycling Systems GmbH",
+      "normalised_base": 84321900,
+      "discount": 0,
+      "freight": 2529657,
+      "packing": 0,
+      "missing_item_loading": 0,
+      "payment_financing": 1397202.33,
+      "delivery_loading": 0,
+      "evaluated_cost": 88248759.33,
+      "tax_amount": null,
+      "evaluated_with_tax": 88248759.33
+    }
+  ],
+  "price_comparison": {
+    "vendors": [
+      "Precimeca Engineering Pvt Ltd",
+      "Tecnoshred Machines Pvt Ltd",
+      "Vecor Recycling Systems GmbH"
+    ],
+    "rows": [
+      {
+        "item_no": "1",
+        "description": "Two-stage shredder for EV battery modules under nitrogen atmosphere, 2 t/h",
+        "qty": 1,
+        "unit": "Nos",
+        "est_rate": 38500000,
+        "spread_pct": 17.3,
+        "rates": [
+          {
+            "rate": 35460000,
+            "amount": 35460000,
+            "lowest": false
+          },
+          {
+            "rate": 34310000,
+            "amount": 34310000,
+            "lowest": true
+          },
+          {
+            "rate": 40251600,
+            "amount": 40251600,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "item_no": "2",
+        "description": "Nitrogen generation and inerting system, 150 Nm3/h, with oxygen analysers",
+        "qty": 1,
+        "unit": "Set",
+        "est_rate": 4200000,
+        "spread_pct": 17.8,
+        "rates": [
+          {
+            "rate": 4223000,
+            "amount": 4223000,
+            "lowest": false
+          },
+          {
+            "rate": 3764000,
+            "amount": 3764000,
+            "lowest": true
+          },
+          {
+            "rate": 4434300,
+            "amount": 4434300,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "item_no": "3",
+        "description": "Granulator with 10 mm screen",
+        "qty": 1,
+        "unit": "Nos",
+        "est_rate": 6800000,
+        "spread_pct": 21.5,
+        "rates": [
+          {
+            "rate": 6773000,
+            "amount": 6773000,
+            "lowest": false
+          },
+          {
+            "rate": 5879000,
+            "amount": 5879000,
+            "lowest": true
+          },
+          {
+            "rate": 7144200,
+            "amount": 7144200,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "item_no": "4",
+        "description": "Zig-zag air classifier for foil and black-mass separation",
+        "qty": 1,
+        "unit": "Nos",
+        "est_rate": 3900000,
+        "spread_pct": 34.9,
+        "rates": [
+          {
+            "rate": 3811000,
+            "amount": 3811000,
+            "lowest": false
+          },
+          {
+            "rate": 3301000,
+            "amount": 3301000,
+            "lowest": true
+          },
+          {
+            "rate": 4453200,
+            "amount": 4453200,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "item_no": "5",
+        "description": "Three-deck vibratory sieving machine",
+        "qty": 2,
+        "unit": "Nos",
+        "est_rate": 1450000,
+        "spread_pct": 21.7,
+        "rates": [
+          {
+            "rate": 1458000,
+            "amount": 2916000,
+            "lowest": false
+          },
+          {
+            "rate": 1299000,
+            "amount": 2598000,
+            "lowest": true
+          },
+          {
+            "rate": 1580400,
+            "amount": 3160800,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "item_no": "6",
+        "description": "Overband magnetic separator",
+        "qty": 1,
+        "unit": "Nos",
+        "est_rate": 1100000,
+        "spread_pct": 28.5,
+        "rates": [
+          {
+            "rate": 1087000,
+            "amount": 1087000,
+            "lowest": false
+          },
+          {
+            "rate": 941000,
+            "amount": 941000,
+            "lowest": true
+          },
+          {
+            "rate": 1209600,
+            "amount": 1209600,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "item_no": "7",
+        "description": "Eddy-current separator for aluminium and copper",
+        "qty": 1,
+        "unit": "Nos",
+        "est_rate": 4600000,
+        "spread_pct": 23.3,
+        "rates": [
+          {
+            "rate": 4588000,
+            "amount": 4588000,
+            "lowest": false
+          },
+          {
+            "rate": 4019000,
+            "amount": 4019000,
+            "lowest": true
+          },
+          {
+            "rate": 4957200,
+            "amount": 4957200,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "item_no": "8",
+        "description": "Pulse-jet dust collector with HEPA polishing stage, 18,000 m3/h",
+        "qty": 1,
+        "unit": "Nos",
+        "est_rate": 5200000,
+        "spread_pct": 32.3,
+        "rates": [
+          {
+            "rate": 5249000,
+            "amount": 5249000,
+            "lowest": false
+          },
+          {
+            "rate": 4541000,
+            "amount": 4541000,
+            "lowest": true
+          },
+          {
+            "rate": 6008400,
+            "amount": 6008400,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "item_no": "9",
+        "description": "Belt, screw and pneumatic conveyors",
+        "qty": 1,
+        "unit": "Lot",
+        "est_rate": 3600000,
+        "spread_pct": 15.1,
+        "rates": [
+          {
+            "rate": 3526000,
+            "amount": 3526000,
+            "lowest": true
+          },
+          {
+            "rate": null,
+            "amount": null,
+            "lowest": false
+          },
+          {
+            "rate": 4057200,
+            "amount": 4057200,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "item_no": "10",
+        "description": "MCC, PLC and SCADA with safety interlocks",
+        "qty": 1,
+        "unit": "Lot",
+        "est_rate": 4800000,
+        "spread_pct": 22.5,
+        "rates": [
+          {
+            "rate": 4511000,
+            "amount": 4511000,
+            "lowest": false
+          },
+          {
+            "rate": 4325000,
+            "amount": 4325000,
+            "lowest": true
+          },
+          {
+            "rate": 5298300,
+            "amount": 5298300,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "item_no": "11",
+        "description": "Erection, testing and commissioning",
+        "qty": 1,
+        "unit": "Lot",
+        "est_rate": 3200000,
+        "spread_pct": 23.8,
+        "rates": [
+          {
+            "rate": 3215000,
+            "amount": 3215000,
+            "lowest": false
+          },
+          {
+            "rate": 2704000,
+            "amount": 2704000,
+            "lowest": true
+          },
+          {
+            "rate": 3347100,
+            "amount": 3347100,
+            "lowest": false
+          }
+        ]
+      }
+    ]
+  },
+  "technical_compliance": {
+    "vendors": [
+      "Precimeca Engineering Pvt Ltd",
+      "Tecnoshred Machines Pvt Ltd",
+      "Vecor Recycling Systems GmbH"
+    ],
+    "rows": [
+      {
+        "parameter": "Throughput",
+        "group": "A. Shredder",
+        "required": "≥ 2 t/h",
+        "critical": true,
+        "cells": [
+          {
+            "offered": "2 t/h",
+            "status": "compliant",
+            "note": "2 t/h meets minimum ≥ 2 t/h"
+          },
+          {
+            "offered": "2 t/h",
+            "status": "compliant",
+            "note": "2 t/h meets minimum ≥ 2 t/h"
+          },
+          {
+            "offered": "2.4 t/h",
+            "status": "compliant",
+            "note": "2.4 t/h meets minimum ≥ 2 t/h"
+          }
+        ]
+      },
+      {
+        "parameter": "Oxygen in shredding chamber",
+        "group": "A. Shredder",
+        "required": "≤ 2 %",
+        "critical": true,
+        "cells": [
+          {
+            "offered": "2 %",
+            "status": "compliant",
+            "note": "2 % within maximum ≤ 2 %"
+          },
+          {
+            "offered": "3 %",
+            "status": "deviation",
+            "note": "3 % exceeds maximum ≤ 2 % by 50.0%"
+          },
+          {
+            "offered": "1.5 %",
+            "status": "compliant",
+            "note": "1.5 % within maximum ≤ 2 %"
+          }
+        ]
+      },
+      {
+        "parameter": "Main drive power",
+        "group": "A. Shredder",
+        "required": "≥ 110 kW",
+        "critical": false,
+        "cells": [
+          {
+            "offered": "122 kW",
+            "status": "compliant",
+            "note": "122 kW meets minimum ≥ 110 kW"
+          },
+          {
+            "offered": "123 kW",
+            "status": "compliant",
+            "note": "123 kW meets minimum ≥ 110 kW"
+          },
+          {
+            "offered": "132 kW",
+            "status": "compliant",
+            "note": "132 kW meets minimum ≥ 110 kW"
+          }
+        ]
+      },
+      {
+        "parameter": "Explosion protection",
+        "group": "A. Shredder",
+        "required": "ATEX Zone 22",
+        "critical": true,
+        "cells": [
+          {
+            "offered": "ATEX Zone 22",
+            "status": "compliant",
+            "note": "Matches requirement"
+          },
+          {
+            "offered": "Zone 22 (non-certified)",
+            "status": "deviation",
+            "note": "Offered 'Zone 22 (non-certified)' instead of 'ATEX Zone 22'"
+          },
+          {
+            "offered": "ATEX Zone 22, certified",
+            "status": "compliant",
+            "note": "Matches requirement"
+          }
+        ]
+      },
+      {
+        "parameter": "Output particle size",
+        "group": "B. Granulator",
+        "required": "≤ 10 mm",
+        "critical": false,
+        "cells": [
+          {
+            "offered": "9 mm",
+            "status": "compliant",
+            "note": "9 mm within maximum ≤ 10 mm"
+          },
+          {
+            "offered": "9 mm",
+            "status": "compliant",
+            "note": "9 mm within maximum ≤ 10 mm"
+          },
+          {
+            "offered": "9 mm",
+            "status": "compliant",
+            "note": "9 mm within maximum ≤ 10 mm"
+          }
+        ]
+      },
+      {
+        "parameter": "Motor efficiency class",
+        "group": "B. Granulator",
+        "required": "IE3 or better",
+        "critical": true,
+        "cells": [
+          {
+            "offered": "IE3",
+            "status": "compliant",
+            "note": "IE3 meets minimum IE3 or better"
+          },
+          {
+            "offered": "IE3",
+            "status": "compliant",
+            "note": "IE3 meets minimum IE3 or better"
+          },
+          {
+            "offered": "IE3",
+            "status": "compliant",
+            "note": "IE3 meets minimum IE3 or better"
+          }
+        ]
+      },
+      {
+        "parameter": "Black-mass recovery",
+        "group": "C. Separation",
+        "required": "≥ 95 %",
+        "critical": true,
+        "cells": [
+          {
+            "offered": "95.5 %",
+            "status": "compliant",
+            "note": "95.5 % meets minimum ≥ 95 %"
+          },
+          {
+            "offered": "95 %",
+            "status": "compliant",
+            "note": "95 % meets minimum ≥ 95 %"
+          },
+          {
+            "offered": "96.5 %",
+            "status": "compliant",
+            "note": "96.5 % meets minimum ≥ 95 %"
+          }
+        ]
+      },
+      {
+        "parameter": "Copper / aluminium fraction purity",
+        "group": "C. Separation",
+        "required": "≥ 98 %",
+        "critical": false,
+        "cells": [
+          {
+            "offered": "99 %",
+            "status": "compliant",
+            "note": "99 % meets minimum ≥ 98 %"
+          },
+          {
+            "offered": "99 %",
+            "status": "compliant",
+            "note": "99 % meets minimum ≥ 98 %"
+          },
+          {
+            "offered": "99 %",
+            "status": "compliant",
+            "note": "99 % meets minimum ≥ 98 %"
+          }
+        ]
+      },
+      {
+        "parameter": "Dust collector air flow",
+        "group": "D. Dust collection",
+        "required": "≥ 18,000 m3/h",
+        "critical": false,
+        "cells": [
+          {
+            "offered": "20,000 m3/h",
+            "status": "compliant",
+            "note": "20000 m3/h meets minimum ≥ 18000 m3/h"
+          },
+          {
+            "offered": "20,000 m3/h",
+            "status": "compliant",
+            "note": "20000 m3/h meets minimum ≥ 18000 m3/h"
+          },
+          {
+            "offered": "20,200 m3/h",
+            "status": "compliant",
+            "note": "20200 m3/h meets minimum ≥ 18000 m3/h"
+          }
+        ]
+      },
+      {
+        "parameter": "Outlet dust concentration",
+        "group": "D. Dust collection",
+        "required": "≤ 5 mg/Nm3",
+        "critical": false,
+        "cells": [
+          {
+            "offered": "5 mg/Nm3",
+            "status": "compliant",
+            "note": "5 mg/Nm3 within maximum ≤ 5 mg/Nm3"
+          },
+          {
+            "offered": "10 mg/Nm3",
+            "status": "deviation",
+            "note": "10 mg/Nm3 exceeds maximum ≤ 5 mg/Nm3 by 100.0%"
+          },
+          {
+            "offered": "4 mg/Nm3",
+            "status": "compliant",
+            "note": "4 mg/Nm3 within maximum ≤ 5 mg/Nm3"
+          }
+        ]
+      },
+      {
+        "parameter": "Noise level at 1 m",
+        "group": "E. General",
+        "required": "≤ 85 dB(A)",
+        "critical": false,
+        "cells": [
+          {
+            "offered": "87 dB(A)",
+            "status": "deviation",
+            "note": "87 dB(A) exceeds maximum ≤ 85 dB(A) by 2.4%"
+          },
+          {
+            "offered": "81 dB(A)",
+            "status": "compliant",
+            "note": "81 dB(A) within maximum ≤ 85 dB(A)"
+          },
+          {
+            "offered": "81 dB(A)",
+            "status": "compliant",
+            "note": "81 dB(A) within maximum ≤ 85 dB(A)"
+          }
+        ]
+      },
+      {
+        "parameter": "Motor enclosure protection",
+        "group": "E. General",
+        "required": "IP55 min",
+        "critical": false,
+        "cells": [
+          {
+            "offered": "IP55",
+            "status": "compliant",
+            "note": "IP55 meets minimum IP55 min"
+          },
+          {
+            "offered": "IP55",
+            "status": "compliant",
+            "note": "IP55 meets minimum IP55 min"
+          },
+          {
+            "offered": "IP55",
+            "status": "compliant",
+            "note": "IP55 meets minimum IP55 min"
+          }
+        ]
+      },
+      {
+        "parameter": "Warranty",
+        "group": "E. General",
+        "required": "≥ 24 months",
+        "critical": false,
+        "cells": [
+          {
+            "offered": "18 months",
+            "status": "deviation",
+            "note": "18 months is 25.0% below minimum ≥ 24 months"
+          },
+          {
+            "offered": "12 months",
+            "status": "deviation",
+            "note": "12 months is 50.0% below minimum ≥ 24 months"
+          },
+          {
+            "offered": "24 months",
+            "status": "compliant",
+            "note": "24 months meets minimum ≥ 24 months"
+          }
+        ]
+      },
+      {
+        "parameter": "Delivery period",
+        "group": "E. General",
+        "required": "≤ 168 days",
+        "critical": false,
+        "cells": [
+          {
+            "offered": "140 days",
+            "status": "compliant",
+            "note": "140 days within maximum ≤ 168 days"
+          },
+          {
+            "offered": "126 days",
+            "status": "compliant",
+            "note": "126 days within maximum ≤ 168 days"
+          },
+          {
+            "offered": "168 days",
+            "status": "compliant",
+            "note": "168 days within maximum ≤ 168 days"
+          }
+        ]
+      }
+    ]
+  },
+  "discrepancies": [
+    {
+      "severity": "high",
+      "category": "Missing item",
+      "vendor_id": "evt-2026-011-d4",
+      "vendor": "Tecnoshred Machines Pvt Ltd",
+      "item": "Belt, screw and pneumatic conveyors",
+      "message": "BOQ item 9 not quoted",
+      "detail": "Loaded at the highest competing rate for evaluation",
+      "impact": null,
+      "id": "D001"
+    },
+    {
+      "severity": "high",
+      "category": "Offer validity",
+      "vendor_id": "evt-2026-011-d4",
+      "vendor": "Tecnoshred Machines Pvt Ltd",
+      "item": null,
+      "message": "Offer validity expired on 2026-11-23 - obtain validity extension",
+      "detail": null,
+      "impact": null,
+      "id": "D002"
+    },
+    {
+      "severity": "high",
+      "category": "Technical deviation",
+      "vendor_id": "evt-2026-011-d4",
+      "vendor": "Tecnoshred Machines Pvt Ltd",
+      "item": "A. Shredder - Oxygen in shredding chamber",
+      "message": "3 % exceeds maximum ≤ 2 % by 50.0%",
+      "detail": "Required: ≤ 2 %",
+      "impact": null,
+      "id": "D003"
+    },
+    {
+      "severity": "high",
+      "category": "Technical deviation",
+      "vendor_id": "evt-2026-011-d4",
+      "vendor": "Tecnoshred Machines Pvt Ltd",
+      "item": "A. Shredder - Explosion protection",
+      "message": "Offered 'Zone 22 (non-certified)' instead of 'ATEX Zone 22'",
+      "detail": "Required: ATEX Zone 22",
+      "impact": null,
+      "id": "D004"
+    },
+    {
+      "severity": "medium",
+      "category": "Arithmetic error",
+      "vendor_id": "evt-2026-011-d3",
+      "vendor": "Precimeca Engineering Pvt Ltd",
+      "item": "Three-deck vibratory sieving machine",
+      "message": "Line amount ₹29,61,000 ≠ qty 2 × rate ₹14,58,000 = ₹29,16,000 (overstated by ₹45,000)",
+      "detail": null,
+      "impact": 45000,
+      "id": "D005"
+    },
+    {
+      "severity": "medium",
+      "category": "Currency",
+      "vendor_id": "evt-2026-011-d5",
+      "vendor": "Vecor Recycling Systems GmbH",
+      "item": null,
+      "message": "Quoted in EUR; converted to INR at 90 per 1 - confirm exchange-rate basis and variation clause",
+      "detail": null,
+      "impact": null,
+      "id": "D006"
+    },
+    {
+      "severity": "medium",
+      "category": "Technical deviation",
+      "vendor_id": "evt-2026-011-d3",
+      "vendor": "Precimeca Engineering Pvt Ltd",
+      "item": "E. General - Noise level at 1 m",
+      "message": "87 dB(A) exceeds maximum ≤ 85 dB(A) by 2.4%",
+      "detail": "Required: ≤ 85 dB(A)",
+      "impact": null,
+      "id": "D007"
+    },
+    {
+      "severity": "medium",
+      "category": "Technical deviation",
+      "vendor_id": "evt-2026-011-d3",
+      "vendor": "Precimeca Engineering Pvt Ltd",
+      "item": "E. General - Warranty",
+      "message": "18 months is 25.0% below minimum ≥ 24 months",
+      "detail": "Required: ≥ 24 months",
+      "impact": null,
+      "id": "D008"
+    },
+    {
+      "severity": "medium",
+      "category": "Technical deviation",
+      "vendor_id": "evt-2026-011-d4",
+      "vendor": "Tecnoshred Machines Pvt Ltd",
+      "item": "D. Dust collection - Outlet dust concentration",
+      "message": "10 mg/Nm3 exceeds maximum ≤ 5 mg/Nm3 by 100.0%",
+      "detail": "Required: ≤ 5 mg/Nm3",
+      "impact": null,
+      "id": "D009"
+    },
+    {
+      "severity": "medium",
+      "category": "Technical deviation",
+      "vendor_id": "evt-2026-011-d4",
+      "vendor": "Tecnoshred Machines Pvt Ltd",
+      "item": "E. General - Warranty",
+      "message": "12 months is 50.0% below minimum ≥ 24 months",
+      "detail": "Required: ≥ 24 months",
+      "impact": null,
+      "id": "D010"
+    },
+    {
+      "severity": "low",
+      "category": "Item not in BOQ",
+      "vendor_id": "evt-2026-011-d3",
+      "vendor": "Precimeca Engineering Pvt Ltd",
+      "item": "Spare shredder knife set (first fill)",
+      "message": "Quoted item has no matching BOQ line - confirm whether it is required",
+      "detail": null,
+      "impact": 640000,
+      "id": "D011"
+    },
+    {
+      "severity": "low",
+      "category": "Scope exclusion",
+      "vendor_id": "evt-2026-011-d4",
+      "vendor": "Tecnoshred Machines Pvt Ltd",
+      "item": null,
+      "message": "Exclusions: Conveyors and chutes in purchaser's scope. Civil works excluded.",
+      "detail": null,
+      "impact": null,
+      "id": "D012"
+    },
+    {
+      "severity": "low",
+      "category": "Open-ended cost",
+      "vendor_id": "evt-2026-011-d5",
+      "vendor": "Vecor Recycling Systems GmbH",
+      "item": null,
+      "message": "Freight extra at actuals - loaded at 3% for evaluation",
+      "detail": null,
+      "impact": null,
+      "id": "D013"
+    }
+  ],
+  "optimisation": [
+    {
+      "category": "Error recovery",
+      "title": "Correct arithmetic errors in the recommended bid",
+      "description": "Line amounts in Precimeca Engineering Pvt Ltd's quotation are overstated by ₹45,000 relative to qty × rate. Insist that unit rates govern.",
+      "savings": 45000,
+      "savings_pct": 0.06,
+      "confidence": "high",
+      "addressable": true,
+      "vendor": "Precimeca Engineering Pvt Ltd",
+      "items": [
+        {
+          "item": "Three-deck vibratory sieving machine",
+          "overstated_by": 45000
+        }
+      ],
+      "actions": [
+        "Issue a written clarification that unit rates prevail over extended amounts"
+      ],
+      "id": "O01"
+    },
+    {
+      "category": "Value engineering",
+      "title": "Focus negotiation on 6 items carrying 81% of value",
+      "description": "6 of 11 items account for 81% of Precimeca Engineering Pvt Ltd's price. Target design-to-cost reviews, alternate makes and volume discounts here first.",
+      "savings": null,
+      "savings_pct": null,
+      "confidence": "medium",
+      "addressable": false,
+      "vendor": "Precimeca Engineering Pvt Ltd",
+      "items": [
+        {
+          "item": "Two-stage shredder for EV battery modules under nitrogen atmosphere, 2 t/h",
+          "value": 35460000,
+          "share_pct": 47.1
+        },
+        {
+          "item": "Granulator with 10 mm screen",
+          "value": 6773000,
+          "share_pct": 9
+        },
+        {
+          "item": "Pulse-jet dust collector with HEPA polishing stage, 18,000 m3/h",
+          "value": 5249000,
+          "share_pct": 7
+        },
+        {
+          "item": "Eddy-current separator for aluminium and copper",
+          "value": 4588000,
+          "share_pct": 6.1
+        },
+        {
+          "item": "MCC, PLC and SCADA with safety interlocks",
+          "value": 4511000,
+          "share_pct": 6
+        },
+        {
+          "item": "Nitrogen generation and inerting system, 150 Nm3/h, with oxygen analysers",
+          "value": 4223000,
+          "share_pct": 5.6
+        }
+      ],
+      "actions": [],
+      "id": "O02"
+    }
+  ],
+  "next_steps": [
+    "Issue technical / commercial clarification letters: Tecnoshred Machines Pvt Ltd (4 high-severity points).",
+    "Close 3 high/medium points with Precimeca Engineering Pvt Ltd in writing (deviations, arithmetic corrections, missing data).",
+    "Conduct negotiation with Precimeca Engineering Pvt Ltd using item-wise targets (addressable savings ₹45,000).",
+    "Request offer-validity extensions from bidders whose offers expire within two weeks or have expired.",
+    "Obtain revised final price bids after clarifications and update this evaluation before issuing the PO."
+  ],
+  "methodology": [
+    "Quotations are normalised to BOQ quantities using each bidder's unit rates; quantity differences are reported separately.",
+    "Items not quoted are loaded at the highest competing rate (or the BOQ estimate) for evaluation.",
+    "Freight quoted 'extra at actuals' without a value is loaded at 3% of the net price.",
+    "Payment terms are converted to a financing cost at 12% p.a. (advance paid over the delivery period, less the benefit of credit days).",
+    "Evaluation is on an ex-GST basis (input tax credit assumed); GST is shown for information.",
+    "Technical compliance weights critical parameters double; 'clarify' earns half credit. Bidders below the technical threshold (70%), with critical deviations or scope coverage below 80% are not qualified for award.",
+    "Weighted score: price 50%, technical 30%, delivery 10%, warranty 5%, payment 5%."
+  ],
+  "documents": [
+    {
+      "filename": "BOQ_RFQ-2026-011.xlsx",
+      "type": "boq",
+      "vendor": "",
+      "line_items": 11,
+      "spec_params": 2,
+      "method": "standard"
+    },
+    {
+      "filename": "PTP1-TS-SH-004_Technical_Specification.pdf",
+      "type": "specification",
+      "vendor": "",
+      "line_items": 0,
+      "spec_params": 14,
+      "method": "standard"
+    },
+    {
+      "filename": "Quotation_Precimeca_Engineering.xlsx",
+      "type": "quotation",
+      "vendor": "Precimeca Engineering Pvt Ltd",
+      "line_items": 12,
+      "spec_params": 12,
+      "method": "standard"
+    },
+    {
+      "filename": "Quotation_Tecnoshred_Machines.docx",
+      "type": "quotation",
+      "vendor": "Tecnoshred Machines Pvt Ltd",
+      "line_items": 10,
+      "spec_params": 12,
+      "method": "standard"
+    },
+    {
+      "filename": "Quotation_Vecor_Recycling_Systems.pdf",
+      "type": "quotation",
+      "vendor": "Vecor Recycling Systems GmbH",
+      "line_items": 11,
+      "spec_params": 12,
+      "method": "standard"
+    }
+  ]
+}

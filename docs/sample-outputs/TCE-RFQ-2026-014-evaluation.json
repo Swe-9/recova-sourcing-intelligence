@@ -1,0 +1,1383 @@
+{
+  "title": "Techno-Commercial Evaluation Report",
+  "doc_no": "TCE-RFQ-2026-014",
+  "doc_control": [
+    [
+      "Document no.",
+      "TCE-RFQ-2026-014"
+    ],
+    [
+      "Revision",
+      "R0"
+    ],
+    [
+      "Date",
+      "16 Dec 2026"
+    ],
+    [
+      "Event",
+      "RFQ-2026-014"
+    ],
+    [
+      "Prepared by",
+      "Arjun Menon"
+    ],
+    [
+      "Classification",
+      "Confidential"
+    ]
+  ],
+  "generated_at": "16 Dec 2026, 7:53 pm",
+  "project": {
+    "id": "evt-2026-014",
+    "name": "HMP-2 Leaching & Purification Package",
+    "code": "RFQ-2026-014",
+    "site": "Hydrometallurgy Plant 2, Hosur",
+    "category": "Hydrometallurgy",
+    "client": "Recova Materials Pvt Ltd",
+    "owner": "Arjun Menon",
+    "status": "Under evaluation",
+    "description": "Leach reactors, filtration, heat exchange, PVDF-lined piping, fume scrubbing and controls for the black-mass leaching line (NMC / LFP feed, 12,000 tpa)."
+  },
+  "currency": "INR",
+  "summary_source": "Assistant",
+  "executive_summary": [
+    "The procurement scope covers the HMP-2 Leaching and Purification Package for the Hydrometallurgy Plant 2 at Hosur, comprising leach reactors, filtration, heat exchange, PVDF-lined piping, fume scrubbing, and controls for the 12,000 tpa black-mass leaching line. Three vendor quotations were evaluated against the budget of ₹2.68 Cr.",
+    "Although Novaflow Systems LLP emerged as L1 at ₹2.33 Cr, they are disqualified due to a technical compliance score of 59.3%, falling below the 70% threshold, alongside four critical technical deviations and missing scope items. Kalinga Chemequip Ltd ranked L3 with an evaluated cost of ₹2.78 Cr. Shreeji Process Engineering Pvt Ltd is ranked L2 and is the highest-scoring technically qualified bidder with a weighted techno-commercial score of 88.8 out of 100.",
+    "The recommendation is to award the contract to Shreeji Process Engineering Pvt Ltd at their evaluated cost of ₹2.57 Cr, which is well within the approved budget. This recommendation is subject to conditions including correcting an arithmetic overstatement of ₹20,000 in their quotation, negotiating three line rates down to competitor benchmarks, reducing the advance payment from 20% to 10%, and resolving a minor warranty deviation of 18 months against the 24-month requirement.",
+    "Key risks include an arithmetic error in the recommended bid and a warranty period that is shorter than specified. Addressable savings total ₹2.88 L, comprising ₹1,74,000 from line rate negotiations, ₹94,072.64 from optimizing the advance payment terms, and ₹20,000 from correcting quotation arithmetic errors."
+  ],
+  "kpis": {
+    "documents": 5,
+    "boq_documents": 1,
+    "quotations": 3,
+    "specifications": 1,
+    "reference_items": 10,
+    "reference_source": "boq",
+    "vendors": 3,
+    "spec_parameters": 20,
+    "discrepancies": {
+      "high": 5,
+      "medium": 9,
+      "low": 5
+    },
+    "l1_vendor": "Novaflow Systems LLP",
+    "l1_cost": 23285623.45,
+    "recommended_vendor": "Shreeji Process Engineering Pvt Ltd",
+    "recommended_id": "evt-2026-014-d5",
+    "recommended_cost": 25736145.27,
+    "recommendation_basis": "Shreeji Process Engineering Pvt Ltd has the highest weighted techno-commercial score (88.8/100) among technically qualified bidders.",
+    "estimate_total": 26848000,
+    "addressable_savings": 288072.64,
+    "addressable_savings_pct": 1.1
+  },
+  "insights": [
+    "**Shreeji Process Engineering Pvt Ltd** leads at ₹2.57 Cr evaluated, scoring 88.8 / 100.",
+    "Lowest bid **Novaflow Systems LLP** (₹2.33 Cr) is not qualified (technical compliance 59% below 70% threshold; four critical deviations).",
+    "Five high-severity issues to close before award.",
+    "₹2.88 L (1.1%) available through negotiation and terms.",
+    "Widest rate spread: two-stage wet scrubber for acid fumes (85%).",
+    "Recommended bid is 4.1% under budget."
+  ],
+  "vendors": [
+    "Kalinga Chemequip Ltd",
+    "Novaflow Systems LLP",
+    "Shreeji Process Engineering Pvt Ltd"
+  ],
+  "vendor_summary": [
+    {
+      "vendor": "Shreeji Process Engineering Pvt Ltd",
+      "document": "Quotation_Shreeji_Process_Engineering.pdf",
+      "rank": "L2",
+      "quoted_total": 25568000,
+      "normalised_base": 25548000,
+      "evaluated_cost": 25736145.27,
+      "evaluated_with_tax": 30334785.27,
+      "coverage_pct": 100,
+      "technical_score": 96.3,
+      "critical_deviations": 0,
+      "overall_score": 88.8,
+      "position": 1,
+      "qualified": true,
+      "reasons": []
+    },
+    {
+      "vendor": "Kalinga Chemequip Ltd",
+      "document": "Quotation_Kalinga_Chemequip.xlsx",
+      "rank": "L3",
+      "quoted_total": 27423000,
+      "normalised_base": 27176000,
+      "evaluated_cost": 27754513.75,
+      "evaluated_with_tax": 32792944.15,
+      "coverage_pct": 100,
+      "technical_score": 96.3,
+      "critical_deviations": 0,
+      "overall_score": 86.3,
+      "position": 2,
+      "qualified": true,
+      "reasons": []
+    },
+    {
+      "vendor": "Novaflow Systems LLP",
+      "document": "Quotation_Novaflow_Systems.docx",
+      "rank": "L1",
+      "quoted_total": 21330000,
+      "normalised_base": 21330000,
+      "evaluated_cost": 23285623.45,
+      "evaluated_with_tax": 27125023.45,
+      "coverage_pct": 90,
+      "technical_score": 59.3,
+      "critical_deviations": 4,
+      "overall_score": 83.1,
+      "position": 3,
+      "qualified": false,
+      "reasons": [
+        "technical compliance 59% below 70% threshold",
+        "four critical deviations"
+      ]
+    }
+  ],
+  "scoring": {
+    "weights": {
+      "price": 50,
+      "technical": 30,
+      "delivery": 10,
+      "warranty": 5,
+      "payment": 5
+    },
+    "basis": "Shreeji Process Engineering Pvt Ltd has the highest weighted techno-commercial score (88.8/100) among technically qualified bidders.",
+    "rows": [
+      {
+        "vendor": "Kalinga Chemequip Ltd",
+        "price": 83.9,
+        "technical": 96.3,
+        "delivery": 60,
+        "warranty": 100,
+        "payment": 89,
+        "overall": 86.3
+      },
+      {
+        "vendor": "Novaflow Systems LLP",
+        "price": 100,
+        "technical": 59.3,
+        "delivery": 100,
+        "warranty": 50,
+        "payment": 56,
+        "overall": 83.1
+      },
+      {
+        "vendor": "Shreeji Process Engineering Pvt Ltd",
+        "price": 90.5,
+        "technical": 96.3,
+        "delivery": 75,
+        "warranty": 75,
+        "payment": 68,
+        "overall": 88.8
+      }
+    ]
+  },
+  "commercial_terms": [
+    {
+      "vendor": "Kalinga Chemequip Ltd",
+      "reference": "KCL/HYD/26/2271",
+      "quote_date": "2026-11-20",
+      "price_basis": "Ex-works Bhubaneswar",
+      "payment": "10% advance with PO, balance 90% within 45 days from date of delivery",
+      "delivery": "20 weeks from date of PO",
+      "warranty": "24 months from date of commissioning",
+      "validity": "Offer valid for 30 days from date of quotation",
+      "freight": "Extra at actuals, to be borne by purchaser",
+      "taxes": "GST @ 18% extra"
+    },
+    {
+      "vendor": "Novaflow Systems LLP",
+      "reference": "NFS/2026/OFF/447",
+      "quote_date": "2026-12-05",
+      "price_basis": "",
+      "payment": "40% advance with PO, balance 60% before dispatch",
+      "delivery": "12 weeks from date of PO",
+      "warranty": "12 months from commissioning or 18 months from supply, whichever is earlier",
+      "validity": "45 days",
+      "freight": "Inclusive, door delivery at site",
+      "taxes": "18% extra"
+    },
+    {
+      "vendor": "Shreeji Process Engineering Pvt Ltd",
+      "reference": "SPE/Q/26/0918",
+      "quote_date": "2026-11-28",
+      "price_basis": "FOR site, Hosur",
+      "payment": "20% advance with PO, 70% against dispatch documents, 10% after commissioning",
+      "delivery": "14-16 weeks from date of PO and drawing approval",
+      "warranty": "18 months from date of commissioning",
+      "validity": "60 days from date of quotation",
+      "freight": "Included up to site (FOR destination)",
+      "taxes": "GST @ 18% extra as applicable"
+    }
+  ],
+  "cost_build_up": [
+    {
+      "vendor": "Kalinga Chemequip Ltd",
+      "normalised_base": 27176000,
+      "discount": 0,
+      "freight": 815280,
+      "packing": 0,
+      "missing_item_loading": 0,
+      "payment_financing": -236766.25,
+      "delivery_loading": 0,
+      "evaluated_cost": 27754513.75,
+      "tax_amount": 5038430.4,
+      "evaluated_with_tax": 32792944.15
+    },
+    {
+      "vendor": "Novaflow Systems LLP",
+      "normalised_base": 21330000,
+      "discount": 0,
+      "freight": 0,
+      "packing": 0,
+      "missing_item_loading": 1720000,
+      "payment_financing": 235623.45,
+      "delivery_loading": 0,
+      "evaluated_cost": 23285623.45,
+      "tax_amount": 3839400,
+      "evaluated_with_tax": 27125023.45
+    },
+    {
+      "vendor": "Shreeji Process Engineering Pvt Ltd",
+      "normalised_base": 25548000,
+      "discount": 0,
+      "freight": 0,
+      "packing": 0,
+      "missing_item_loading": 0,
+      "payment_financing": 188145.27,
+      "delivery_loading": 0,
+      "evaluated_cost": 25736145.27,
+      "tax_amount": 4598640,
+      "evaluated_with_tax": 30334785.27
+    }
+  ],
+  "price_comparison": {
+    "vendors": [
+      "Kalinga Chemequip Ltd",
+      "Novaflow Systems LLP",
+      "Shreeji Process Engineering Pvt Ltd"
+    ],
+    "rows": [
+      {
+        "item_no": "1",
+        "description": "Agitated leach reactor, 25 m3 working volume, SS904L wetted parts, limpet-coil jacket",
+        "qty": 2,
+        "unit": "Nos",
+        "est_rate": 4850000,
+        "spread_pct": 20,
+        "rates": [
+          {
+            "rate": 4980000,
+            "amount": 9960000,
+            "lowest": false
+          },
+          {
+            "rate": 4150000,
+            "amount": 8300000,
+            "lowest": true
+          },
+          {
+            "rate": 4620000,
+            "amount": 9240000,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "item_no": "2",
+        "description": "Top-entry agitator with 37 kW IE3 motor, gearbox and double mechanical seal",
+        "qty": 2,
+        "unit": "Nos",
+        "est_rate": 1150000,
+        "spread_pct": 45.9,
+        "rates": [
+          {
+            "rate": 1320000,
+            "amount": 2640000,
+            "lowest": false
+          },
+          {
+            "rate": 905000,
+            "amount": 1810000,
+            "lowest": true
+          },
+          {
+            "rate": 1090000,
+            "amount": 2180000,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "item_no": "3",
+        "description": "Membrane filter press, 120 m2 filtration area, PP plates, automatic plate shifter",
+        "qty": 1,
+        "unit": "Nos",
+        "est_rate": 2600000,
+        "spread_pct": 7.4,
+        "rates": [
+          {
+            "rate": 2390000,
+            "amount": 2390000,
+            "lowest": false
+          },
+          {
+            "rate": 2310000,
+            "amount": 2310000,
+            "lowest": true
+          },
+          {
+            "rate": 2480000,
+            "amount": 2480000,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "item_no": "4",
+        "description": "Slurry transfer pump, 40 m3/h, natural-rubber lined",
+        "qty": 4,
+        "unit": "Nos",
+        "est_rate": 285000,
+        "spread_pct": 17.9,
+        "rates": [
+          {
+            "rate": 296000,
+            "amount": 1184000,
+            "lowest": false
+          },
+          {
+            "rate": 251000,
+            "amount": 1004000,
+            "lowest": true
+          },
+          {
+            "rate": 268000,
+            "amount": 1072000,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "item_no": "5",
+        "description": "Plate heat exchanger for leach liquor, titanium plates",
+        "qty": 2,
+        "unit": "Nos",
+        "est_rate": 640000,
+        "spread_pct": 7.5,
+        "rates": [
+          {
+            "rate": 598000,
+            "amount": 1196000,
+            "lowest": false
+          },
+          {
+            "rate": 572000,
+            "amount": 1144000,
+            "lowest": true
+          },
+          {
+            "rate": 615000,
+            "amount": 1230000,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "item_no": "6",
+        "description": "PVDF-lined MS piping DN80 with fittings",
+        "qty": 260,
+        "unit": "m",
+        "est_rate": 6800,
+        "spread_pct": 13.1,
+        "rates": [
+          {
+            "rate": 6900,
+            "amount": 1794000,
+            "lowest": false
+          },
+          {
+            "rate": 6100,
+            "amount": 1586000,
+            "lowest": true
+          },
+          {
+            "rate": 6450,
+            "amount": 1677000,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "item_no": "7",
+        "description": "Two-stage wet scrubber for acid fumes, 10,000 m3/h, FRP construction",
+        "qty": 1,
+        "unit": "Nos",
+        "est_rate": 1450000,
+        "spread_pct": 85.4,
+        "rates": [
+          {
+            "rate": 1520000,
+            "amount": 1520000,
+            "lowest": false
+          },
+          {
+            "rate": 820000,
+            "amount": 820000,
+            "lowest": true
+          },
+          {
+            "rate": 1395000,
+            "amount": 1395000,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "item_no": "8",
+        "description": "PLC / SCADA control system with field instrumentation",
+        "qty": 1,
+        "unit": "Set",
+        "est_rate": 2200000,
+        "spread_pct": 8.1,
+        "rates": [
+          {
+            "rate": 2090000,
+            "amount": 2090000,
+            "lowest": false
+          },
+          {
+            "rate": 1980000,
+            "amount": 1980000,
+            "lowest": true
+          },
+          {
+            "rate": 2140000,
+            "amount": 2140000,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "item_no": "9",
+        "description": "Operating platforms and structural steel, fabricated and painted",
+        "qty": 18,
+        "unit": "MT",
+        "est_rate": 145000,
+        "spread_pct": 12.9,
+        "rates": [
+          {
+            "rate": 149000,
+            "amount": 2682000,
+            "lowest": false
+          },
+          {
+            "rate": 132000,
+            "amount": 2376000,
+            "lowest": true
+          },
+          {
+            "rate": 138000,
+            "amount": 2484000,
+            "lowest": false
+          }
+        ]
+      },
+      {
+        "item_no": "10",
+        "description": "Installation, testing and commissioning",
+        "qty": 1,
+        "unit": "Lot",
+        "est_rate": 1800000,
+        "spread_pct": 4.2,
+        "rates": [
+          {
+            "rate": 1720000,
+            "amount": 1720000,
+            "lowest": false
+          },
+          {
+            "rate": null,
+            "amount": null,
+            "lowest": false
+          },
+          {
+            "rate": 1650000,
+            "amount": 1650000,
+            "lowest": true
+          }
+        ]
+      }
+    ]
+  },
+  "technical_compliance": {
+    "vendors": [
+      "Kalinga Chemequip Ltd",
+      "Novaflow Systems LLP",
+      "Shreeji Process Engineering Pvt Ltd"
+    ],
+    "rows": [
+      {
+        "parameter": "Working volume",
+        "group": "A. Leach reactor",
+        "required": "≥ 25 m3",
+        "critical": true,
+        "cells": [
+          {
+            "offered": "30 m3",
+            "status": "compliant",
+            "note": "30 m3 meets minimum ≥ 25 m3"
+          },
+          {
+            "offered": "25 m3",
+            "status": "compliant",
+            "note": "25 m3 meets minimum ≥ 25 m3"
+          },
+          {
+            "offered": "28 m3",
+            "status": "compliant",
+            "note": "28 m3 meets minimum ≥ 25 m3"
+          }
+        ]
+      },
+      {
+        "parameter": "Material of construction (wetted)",
+        "group": "A. Leach reactor",
+        "required": "SS904L",
+        "critical": true,
+        "cells": [
+          {
+            "offered": "SS904L",
+            "status": "compliant",
+            "note": "Matches requirement"
+          },
+          {
+            "offered": "SS316L",
+            "status": "deviation",
+            "note": "Offered 'SS316L' instead of 'SS904L'"
+          },
+          {
+            "offered": "SS904L",
+            "status": "compliant",
+            "note": "Matches requirement"
+          }
+        ]
+      },
+      {
+        "parameter": "Design pressure",
+        "group": "A. Leach reactor",
+        "required": "≥ 3.5 bar(g)",
+        "critical": false,
+        "cells": [
+          {
+            "offered": "4 bar(g)",
+            "status": "compliant",
+            "note": "4 bar(g) meets minimum ≥ 3.5 bar(g)"
+          },
+          {
+            "offered": "3.5 bar(g)",
+            "status": "compliant",
+            "note": "3.5 bar(g) meets minimum ≥ 3.5 bar(g)"
+          },
+          {
+            "offered": "4 bar(g)",
+            "status": "compliant",
+            "note": "4 bar(g) meets minimum ≥ 3.5 bar(g)"
+          }
+        ]
+      },
+      {
+        "parameter": "Design temperature",
+        "group": "A. Leach reactor",
+        "required": "≥ 110 °C",
+        "critical": false,
+        "cells": [
+          {
+            "offered": "120 °C",
+            "status": "compliant",
+            "note": "120 °C meets minimum ≥ 110 °C"
+          },
+          {
+            "offered": "100 °C",
+            "status": "deviation",
+            "note": "100 °C is 9.1% below minimum ≥ 110 °C"
+          },
+          {
+            "offered": "120 °C",
+            "status": "compliant",
+            "note": "120 °C meets minimum ≥ 110 °C"
+          }
+        ]
+      },
+      {
+        "parameter": "Corrosion allowance",
+        "group": "A. Leach reactor",
+        "required": "≥ 3 mm",
+        "critical": false,
+        "cells": [
+          {
+            "offered": "4 mm",
+            "status": "compliant",
+            "note": "4 mm exceeds requirement by 33% - possible over-specification"
+          },
+          {
+            "offered": "3 mm",
+            "status": "compliant",
+            "note": "3 mm meets minimum ≥ 3 mm"
+          },
+          {
+            "offered": "3 mm",
+            "status": "compliant",
+            "note": "3 mm meets minimum ≥ 3 mm"
+          }
+        ]
+      },
+      {
+        "parameter": "Motor rating",
+        "group": "B. Agitator",
+        "required": "≥ 37 kW",
+        "critical": true,
+        "cells": [
+          {
+            "offered": "55 kW",
+            "status": "compliant",
+            "note": "55 kW exceeds requirement by 49% - possible over-specification"
+          },
+          {
+            "offered": "37 kW",
+            "status": "compliant",
+            "note": "37 kW meets minimum ≥ 37 kW"
+          },
+          {
+            "offered": "37 kW",
+            "status": "compliant",
+            "note": "37 kW meets minimum ≥ 37 kW"
+          }
+        ]
+      },
+      {
+        "parameter": "Motor efficiency class",
+        "group": "B. Agitator",
+        "required": "IE3 or better",
+        "critical": true,
+        "cells": [
+          {
+            "offered": "IE3",
+            "status": "compliant",
+            "note": "IE3 meets minimum IE3 or better"
+          },
+          {
+            "offered": "IE2",
+            "status": "deviation",
+            "note": "Offered IE2 does not meet IE3 or better"
+          },
+          {
+            "offered": "IE3",
+            "status": "compliant",
+            "note": "IE3 meets minimum IE3 or better"
+          }
+        ]
+      },
+      {
+        "parameter": "Motor enclosure protection",
+        "group": "B. Agitator",
+        "required": "IP55 min",
+        "critical": true,
+        "cells": [
+          {
+            "offered": "IP55",
+            "status": "compliant",
+            "note": "IP55 meets minimum IP55 min"
+          },
+          {
+            "offered": "IP54",
+            "status": "deviation",
+            "note": "Offered IP54 does not meet IP55 min"
+          },
+          {
+            "offered": "IP55",
+            "status": "compliant",
+            "note": "IP55 meets minimum IP55 min"
+          }
+        ]
+      },
+      {
+        "parameter": "Agitator speed",
+        "group": "B. Agitator",
+        "required": "≤ 90 rpm",
+        "critical": false,
+        "cells": [
+          {
+            "offered": "75 rpm",
+            "status": "compliant",
+            "note": "75 rpm within maximum ≤ 90 rpm"
+          },
+          {
+            "offered": "88 rpm",
+            "status": "compliant",
+            "note": "88 rpm within maximum ≤ 90 rpm"
+          },
+          {
+            "offered": "84 rpm",
+            "status": "compliant",
+            "note": "84 rpm within maximum ≤ 90 rpm"
+          }
+        ]
+      },
+      {
+        "parameter": "Shaft sealing",
+        "group": "B. Agitator",
+        "required": "Double mechanical seal",
+        "critical": true,
+        "cells": [
+          {
+            "offered": "Double mechanical seal (cartridge)",
+            "status": "compliant",
+            "note": "Matches requirement"
+          },
+          {
+            "offered": "Single mechanical seal",
+            "status": "deviation",
+            "note": "Offered 'Single mechanical seal' instead of 'Double mechanical seal'"
+          },
+          {
+            "offered": "Double mechanical seal",
+            "status": "compliant",
+            "note": "Matches requirement"
+          }
+        ]
+      },
+      {
+        "parameter": "Filtration area",
+        "group": "C. Filtration and transfer",
+        "required": "≥ 120 m2",
+        "critical": false,
+        "cells": [
+          {
+            "offered": "130 m2",
+            "status": "compliant",
+            "note": "130 m2 meets minimum ≥ 120 m2"
+          },
+          {
+            "offered": "120 m2",
+            "status": "compliant",
+            "note": "120 m2 meets minimum ≥ 120 m2"
+          },
+          {
+            "offered": "125 m2",
+            "status": "compliant",
+            "note": "125 m2 meets minimum ≥ 120 m2"
+          }
+        ]
+      },
+      {
+        "parameter": "Filter plate material",
+        "group": "C. Filtration and transfer",
+        "required": "Polypropylene (PP)",
+        "critical": false,
+        "cells": [
+          {
+            "offered": "Polypropylene (PP)",
+            "status": "compliant",
+            "note": "Matches requirement"
+          },
+          {
+            "offered": "PP",
+            "status": "compliant",
+            "note": "Matches requirement"
+          },
+          {
+            "offered": "Polypropylene (PP)",
+            "status": "compliant",
+            "note": "Matches requirement"
+          }
+        ]
+      },
+      {
+        "parameter": "Slurry pump capacity",
+        "group": "C. Filtration and transfer",
+        "required": "≥ 40 m3/h",
+        "critical": false,
+        "cells": [
+          {
+            "offered": "48 m3/h",
+            "status": "compliant",
+            "note": "48 m3/h meets minimum ≥ 40 m3/h"
+          },
+          {
+            "offered": "40 m3/h",
+            "status": "compliant",
+            "note": "40 m3/h meets minimum ≥ 40 m3/h"
+          },
+          {
+            "offered": "45 m3/h",
+            "status": "compliant",
+            "note": "45 m3/h meets minimum ≥ 40 m3/h"
+          }
+        ]
+      },
+      {
+        "parameter": "Pump lining",
+        "group": "C. Filtration and transfer",
+        "required": "Natural rubber",
+        "critical": false,
+        "cells": [
+          {
+            "offered": "Natural rubber",
+            "status": "compliant",
+            "note": "Matches requirement"
+          },
+          {
+            "offered": "Natural rubber",
+            "status": "compliant",
+            "note": "Matches requirement"
+          },
+          {
+            "offered": "Natural rubber",
+            "status": "compliant",
+            "note": "Matches requirement"
+          }
+        ]
+      },
+      {
+        "parameter": "Scrubber air flow",
+        "group": "D. Fume scrubbing",
+        "required": "≥ 10,000 m3/h",
+        "critical": false,
+        "cells": [
+          {
+            "offered": "12,000 m3/h",
+            "status": "compliant",
+            "note": "12000 m3/h meets minimum ≥ 10000 m3/h"
+          },
+          {
+            "offered": "10,000 m3/h",
+            "status": "compliant",
+            "note": "10000 m3/h meets minimum ≥ 10000 m3/h"
+          },
+          {
+            "offered": "11,000 m3/h",
+            "status": "compliant",
+            "note": "11000 m3/h meets minimum ≥ 10000 m3/h"
+          }
+        ]
+      },
+      {
+        "parameter": "Acid mist removal efficiency",
+        "group": "D. Fume scrubbing",
+        "required": "≥ 99 %",
+        "critical": false,
+        "cells": [
+          {
+            "offered": "99.5 %",
+            "status": "compliant",
+            "note": "99.5 % meets minimum ≥ 99 %"
+          },
+          {
+            "offered": "As per manufacturer standard",
+            "status": "clarify",
+            "note": "Vague response - seek technical clarification"
+          },
+          {
+            "offered": "99.5 %",
+            "status": "compliant",
+            "note": "99.5 % meets minimum ≥ 99 %"
+          }
+        ]
+      },
+      {
+        "parameter": "Hazardous area protection (SX area)",
+        "group": "E. Electrical and controls",
+        "required": "Ex d IIB T4",
+        "critical": true,
+        "cells": [
+          {
+            "offered": "Ex d IIB T4",
+            "status": "compliant",
+            "note": "Matches requirement"
+          },
+          {
+            "offered": "Ex d IIB T4",
+            "status": "compliant",
+            "note": "Matches requirement"
+          },
+          {
+            "offered": "Ex d IIB T4",
+            "status": "compliant",
+            "note": "Matches requirement"
+          }
+        ]
+      },
+      {
+        "parameter": "PLC platform",
+        "group": "E. Electrical and controls",
+        "required": "Siemens S7-1500 or equivalent",
+        "critical": false,
+        "cells": [
+          {
+            "offered": "Siemens S7-1500",
+            "status": "compliant",
+            "note": "Matches requirement"
+          },
+          {
+            "offered": "Allen-Bradley ControlLogix",
+            "status": "clarify",
+            "note": "Offered 'Allen-Bradley ControlLogix' vs 'Siemens S7-1500 or equivalent' - verify equivalence"
+          },
+          {
+            "offered": "Siemens S7-1500",
+            "status": "compliant",
+            "note": "Matches requirement"
+          }
+        ]
+      },
+      {
+        "parameter": "Warranty",
+        "group": "F. General",
+        "required": "≥ 24 months",
+        "critical": false,
+        "cells": [
+          {
+            "offered": "24 months",
+            "status": "compliant",
+            "note": "24 months meets minimum ≥ 24 months"
+          },
+          {
+            "offered": "12 months",
+            "status": "deviation",
+            "note": "12 months is 50.0% below minimum ≥ 24 months"
+          },
+          {
+            "offered": "18 months",
+            "status": "deviation",
+            "note": "18 months is 25.0% below minimum ≥ 24 months"
+          }
+        ]
+      },
+      {
+        "parameter": "Delivery period",
+        "group": "F. General",
+        "required": "≤ 112 days",
+        "critical": false,
+        "cells": [
+          {
+            "offered": "140 days",
+            "status": "deviation",
+            "note": "140 days exceeds maximum ≤ 112 days by 25.0%"
+          },
+          {
+            "offered": "84 days",
+            "status": "compliant",
+            "note": "84 days within maximum ≤ 112 days"
+          },
+          {
+            "offered": "112 days",
+            "status": "compliant",
+            "note": "112 days within maximum ≤ 112 days"
+          }
+        ]
+      }
+    ]
+  },
+  "discrepancies": [
+    {
+      "severity": "high",
+      "category": "Missing item",
+      "vendor_id": "evt-2026-014-d4",
+      "vendor": "Novaflow Systems LLP",
+      "item": "Installation, testing and commissioning",
+      "message": "BOQ item 10 not quoted",
+      "detail": "Loaded at the highest competing rate for evaluation",
+      "impact": null,
+      "id": "D001"
+    },
+    {
+      "severity": "high",
+      "category": "Technical deviation",
+      "vendor_id": "evt-2026-014-d4",
+      "vendor": "Novaflow Systems LLP",
+      "item": "A. Leach reactor - Material of construction (wetted)",
+      "message": "Offered 'SS316L' instead of 'SS904L'",
+      "detail": "Required: SS904L",
+      "impact": null,
+      "id": "D002"
+    },
+    {
+      "severity": "high",
+      "category": "Technical deviation",
+      "vendor_id": "evt-2026-014-d4",
+      "vendor": "Novaflow Systems LLP",
+      "item": "B. Agitator - Motor efficiency class",
+      "message": "Offered IE2 does not meet IE3 or better",
+      "detail": "Required: IE3 or better",
+      "impact": null,
+      "id": "D003"
+    },
+    {
+      "severity": "high",
+      "category": "Technical deviation",
+      "vendor_id": "evt-2026-014-d4",
+      "vendor": "Novaflow Systems LLP",
+      "item": "B. Agitator - Motor enclosure protection",
+      "message": "Offered IP54 does not meet IP55 min",
+      "detail": "Required: IP55 min",
+      "impact": null,
+      "id": "D004"
+    },
+    {
+      "severity": "high",
+      "category": "Technical deviation",
+      "vendor_id": "evt-2026-014-d4",
+      "vendor": "Novaflow Systems LLP",
+      "item": "B. Agitator - Shaft sealing",
+      "message": "Offered 'Single mechanical seal' instead of 'Double mechanical seal'",
+      "detail": "Required: Double mechanical seal",
+      "impact": null,
+      "id": "D005"
+    },
+    {
+      "severity": "medium",
+      "category": "Quantity mismatch",
+      "vendor_id": "evt-2026-014-d3",
+      "vendor": "Kalinga Chemequip Ltd",
+      "item": "PVDF-lined MS piping DN80 with fittings",
+      "message": "Quoted qty 240 vs BOQ qty 260 m",
+      "detail": "Evaluation normalised to BOQ quantity",
+      "impact": -138000,
+      "id": "D006"
+    },
+    {
+      "severity": "medium",
+      "category": "Arithmetic error",
+      "vendor_id": "evt-2026-014-d5",
+      "vendor": "Shreeji Process Engineering Pvt Ltd",
+      "item": "PVDF-lined MS piping DN80 with fittings",
+      "message": "Line amount ₹16,97,000 ≠ qty 260 × rate ₹6,450 = ₹16,77,000 (overstated by ₹20,000)",
+      "detail": null,
+      "impact": 20000,
+      "id": "D007"
+    },
+    {
+      "severity": "medium",
+      "category": "Offer validity",
+      "vendor_id": "evt-2026-014-d3",
+      "vendor": "Kalinga Chemequip Ltd",
+      "item": null,
+      "message": "Offer expires on 2026-12-20 (4 days) - expedite decision or request extension",
+      "detail": null,
+      "impact": null,
+      "id": "D008"
+    },
+    {
+      "severity": "medium",
+      "category": "Price outlier (low)",
+      "vendor_id": "evt-2026-014-d4",
+      "vendor": "Novaflow Systems LLP",
+      "item": "Two-stage wet scrubber for acid fumes, 10,000 m3/h, FRP construction",
+      "message": "Rate ₹8,20,000 is 41% below the median bid ₹13,95,000 - verify scope, specification and make",
+      "detail": null,
+      "impact": null,
+      "id": "D009"
+    },
+    {
+      "severity": "medium",
+      "category": "Declared deviation",
+      "vendor_id": "evt-2026-014-d4",
+      "vendor": "Novaflow Systems LLP",
+      "item": null,
+      "message": "Deviation: Reactor wetted parts offered in SS316L in lieu of SS904L and agitator motor in IE2 to meet the delivery schedule.",
+      "detail": null,
+      "impact": null,
+      "id": "D010"
+    },
+    {
+      "severity": "medium",
+      "category": "Technical deviation",
+      "vendor_id": "evt-2026-014-d3",
+      "vendor": "Kalinga Chemequip Ltd",
+      "item": "F. General - Delivery period",
+      "message": "140 days exceeds maximum ≤ 112 days by 25.0%",
+      "detail": "Required: ≤ 112 days",
+      "impact": null,
+      "id": "D011"
+    },
+    {
+      "severity": "medium",
+      "category": "Technical deviation",
+      "vendor_id": "evt-2026-014-d4",
+      "vendor": "Novaflow Systems LLP",
+      "item": "A. Leach reactor - Design temperature",
+      "message": "100 °C is 9.1% below minimum ≥ 110 °C",
+      "detail": "Required: ≥ 110 °C",
+      "impact": null,
+      "id": "D012"
+    },
+    {
+      "severity": "medium",
+      "category": "Technical deviation",
+      "vendor_id": "evt-2026-014-d4",
+      "vendor": "Novaflow Systems LLP",
+      "item": "F. General - Warranty",
+      "message": "12 months is 50.0% below minimum ≥ 24 months",
+      "detail": "Required: ≥ 24 months",
+      "impact": null,
+      "id": "D013"
+    },
+    {
+      "severity": "medium",
+      "category": "Technical deviation",
+      "vendor_id": "evt-2026-014-d5",
+      "vendor": "Shreeji Process Engineering Pvt Ltd",
+      "item": "F. General - Warranty",
+      "message": "18 months is 25.0% below minimum ≥ 24 months",
+      "detail": "Required: ≥ 24 months",
+      "impact": null,
+      "id": "D014"
+    },
+    {
+      "severity": "low",
+      "category": "Item not in BOQ",
+      "vendor_id": "evt-2026-014-d3",
+      "vendor": "Kalinga Chemequip Ltd",
+      "item": "Commissioning and 2-year operational spares",
+      "message": "Quoted item has no matching BOQ line - confirm whether it is required",
+      "detail": null,
+      "impact": 385000,
+      "id": "D015"
+    },
+    {
+      "severity": "low",
+      "category": "Open-ended cost",
+      "vendor_id": "evt-2026-014-d3",
+      "vendor": "Kalinga Chemequip Ltd",
+      "item": null,
+      "message": "Freight extra at actuals - loaded at 3% for evaluation",
+      "detail": null,
+      "impact": null,
+      "id": "D016"
+    },
+    {
+      "severity": "low",
+      "category": "Scope exclusion",
+      "vendor_id": "evt-2026-014-d4",
+      "vendor": "Novaflow Systems LLP",
+      "item": null,
+      "message": "Exclusions: Civil foundations, grouting and insulation in purchaser's scope. Installation and commissioning not in our scope.",
+      "detail": null,
+      "impact": null,
+      "id": "D017"
+    },
+    {
+      "severity": "low",
+      "category": "Technical clarification",
+      "vendor_id": "evt-2026-014-d4",
+      "vendor": "Novaflow Systems LLP",
+      "item": "D. Fume scrubbing - Acid mist removal efficiency",
+      "message": "Vague response - seek technical clarification",
+      "detail": "Required: ≥ 99 %",
+      "impact": null,
+      "id": "D018"
+    },
+    {
+      "severity": "low",
+      "category": "Technical clarification",
+      "vendor_id": "evt-2026-014-d4",
+      "vendor": "Novaflow Systems LLP",
+      "item": "E. Electrical and controls - PLC platform",
+      "message": "Offered 'Allen-Bradley ControlLogix' vs 'Siemens S7-1500 or equivalent' - verify equivalence",
+      "detail": "Required: Siemens S7-1500 or equivalent",
+      "impact": null,
+      "id": "D019"
+    }
+  ],
+  "optimisation": [
+    {
+      "category": "Negotiation",
+      "title": "Negotiate 3 line rates with Shreeji Process Engineering Pvt Ltd to competitor benchmarks",
+      "description": "Shreeji Process Engineering Pvt Ltd is above the lowest qualified rate on three items. Negotiating to those rates saves up to ₹1,74,000.",
+      "savings": 174000,
+      "savings_pct": 0.68,
+      "confidence": "medium",
+      "addressable": true,
+      "vendor": "Shreeji Process Engineering Pvt Ltd",
+      "items": [
+        {
+          "item": "Membrane filter press, 120 m2 filtration area, PP plates, automatic plate shifter",
+          "current_rate": 2480000,
+          "target_rate": 2390000,
+          "benchmark_vendor": "Kalinga Chemequip Ltd",
+          "qty": 1,
+          "savings": 90000
+        },
+        {
+          "item": "PLC / SCADA control system with field instrumentation",
+          "current_rate": 2140000,
+          "target_rate": 2090000,
+          "benchmark_vendor": "Kalinga Chemequip Ltd",
+          "qty": 1,
+          "savings": 50000
+        },
+        {
+          "item": "Plate heat exchanger for leach liquor, titanium plates",
+          "current_rate": 615000,
+          "target_rate": 598000,
+          "benchmark_vendor": "Kalinga Chemequip Ltd",
+          "qty": 2,
+          "savings": 34000
+        }
+      ],
+      "actions": [
+        "Share item-wise target rates (without disclosing competitor names) in the negotiation meeting",
+        "Prioritise the top items, which carry most of the savings"
+      ],
+      "id": "O01"
+    },
+    {
+      "category": "Commercial terms",
+      "title": "Reduce advance payment from 20% to 10%",
+      "description": "Other bidders accept 10% advance. Aligning terms reduces working-capital cost by about ₹94,073 at 12% cost of capital, and lowers supplier-default exposure.",
+      "savings": 94072.64,
+      "savings_pct": 0.37,
+      "confidence": "medium",
+      "addressable": true,
+      "vendor": "Shreeji Process Engineering Pvt Ltd",
+      "items": [],
+      "actions": [
+        "Offer an advance bank guarantee as an alternative",
+        "Link payments to inspection / dispatch milestones"
+      ],
+      "id": "O02"
+    },
+    {
+      "category": "Error recovery",
+      "title": "Correct arithmetic errors in the recommended bid",
+      "description": "Line amounts in Shreeji Process Engineering Pvt Ltd's quotation are overstated by ₹20,000 relative to qty × rate. Insist that unit rates govern.",
+      "savings": 20000,
+      "savings_pct": 0.08,
+      "confidence": "high",
+      "addressable": true,
+      "vendor": "Shreeji Process Engineering Pvt Ltd",
+      "items": [
+        {
+          "item": "PVDF-lined MS piping DN80 with fittings",
+          "overstated_by": 20000
+        }
+      ],
+      "actions": [
+        "Issue a written clarification that unit rates prevail over extended amounts"
+      ],
+      "id": "O03"
+    },
+    {
+      "category": "Value engineering",
+      "title": "Focus negotiation on 7 items carrying 86% of value",
+      "description": "7 of 10 items account for 86% of Shreeji Process Engineering Pvt Ltd's price. Target design-to-cost reviews, alternate makes and volume discounts here first.",
+      "savings": null,
+      "savings_pct": null,
+      "confidence": "medium",
+      "addressable": false,
+      "vendor": "Shreeji Process Engineering Pvt Ltd",
+      "items": [
+        {
+          "item": "Agitated leach reactor, 25 m3 working volume, SS904L wetted parts, limpet-coil jacket",
+          "value": 9240000,
+          "share_pct": 36.2
+        },
+        {
+          "item": "Operating platforms and structural steel, fabricated and painted",
+          "value": 2484000,
+          "share_pct": 9.7
+        },
+        {
+          "item": "Membrane filter press, 120 m2 filtration area, PP plates, automatic plate shifter",
+          "value": 2480000,
+          "share_pct": 9.7
+        },
+        {
+          "item": "Top-entry agitator with 37 kW IE3 motor, gearbox and double mechanical seal",
+          "value": 2180000,
+          "share_pct": 8.5
+        },
+        {
+          "item": "PLC / SCADA control system with field instrumentation",
+          "value": 2140000,
+          "share_pct": 8.4
+        },
+        {
+          "item": "PVDF-lined MS piping DN80 with fittings",
+          "value": 1677000,
+          "share_pct": 6.6
+        },
+        {
+          "item": "Installation, testing and commissioning",
+          "value": 1650000,
+          "share_pct": 6.5
+        }
+      ],
+      "actions": [],
+      "id": "O04"
+    }
+  ],
+  "next_steps": [
+    "Issue technical / commercial clarification letters: Novaflow Systems LLP (5 high-severity points).",
+    "Close 2 high/medium points with Shreeji Process Engineering Pvt Ltd in writing (deviations, arithmetic corrections, missing data).",
+    "Conduct negotiation with Shreeji Process Engineering Pvt Ltd using item-wise targets (addressable savings ₹2,88,073).",
+    "Request offer-validity extensions from bidders whose offers expire within two weeks or have expired.",
+    "Obtain revised final price bids after clarifications and update this evaluation before issuing the PO."
+  ],
+  "methodology": [
+    "Quotations are normalised to BOQ quantities using each bidder's unit rates; quantity differences are reported separately.",
+    "Items not quoted are loaded at the highest competing rate (or the BOQ estimate) for evaluation.",
+    "Freight quoted 'extra at actuals' without a value is loaded at 3% of the net price.",
+    "Payment terms are converted to a financing cost at 12% p.a. (advance paid over the delivery period, less the benefit of credit days).",
+    "Evaluation is on an ex-GST basis (input tax credit assumed); GST is shown for information.",
+    "Technical compliance weights critical parameters double; 'clarify' earns half credit. Bidders below the technical threshold (70%), with critical deviations or scope coverage below 80% are not qualified for award.",
+    "Weighted score: price 50%, technical 30%, delivery 10%, warranty 5%, payment 5%."
+  ],
+  "documents": [
+    {
+      "filename": "BOQ_RFQ-2026-014.xlsx",
+      "type": "boq",
+      "vendor": "",
+      "line_items": 10,
+      "spec_params": 2,
+      "method": "standard"
+    },
+    {
+      "filename": "HMP2-TS-LP-001_Technical_Specification.pdf",
+      "type": "specification",
+      "vendor": "",
+      "line_items": 0,
+      "spec_params": 20,
+      "method": "standard"
+    },
+    {
+      "filename": "Quotation_Kalinga_Chemequip.xlsx",
+      "type": "quotation",
+      "vendor": "Kalinga Chemequip Ltd",
+      "line_items": 11,
+      "spec_params": 18,
+      "method": "standard"
+    },
+    {
+      "filename": "Quotation_Novaflow_Systems.docx",
+      "type": "quotation",
+      "vendor": "Novaflow Systems LLP",
+      "line_items": 9,
+      "spec_params": 18,
+      "method": "standard"
+    },
+    {
+      "filename": "Quotation_Shreeji_Process_Engineering.pdf",
+      "type": "quotation",
+      "vendor": "Shreeji Process Engineering Pvt Ltd",
+      "line_items": 10,
+      "spec_params": 18,
+      "method": "standard"
+    }
+  ]
+}
